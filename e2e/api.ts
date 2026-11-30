@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test'
 import {
+  API_ORIGIN,
   apiUrl,
+  buildMoviesPage,
   producerIntervals,
   studiosWithWinCount,
   winnersOf1990,
@@ -22,4 +24,20 @@ export async function mockDashboardApi(page: Page) {
     const year = new URL(route.request().url()).searchParams.get('year')
     return route.fulfill({ json: year === '1990' ? winnersOf1990 : [] })
   })
+}
+
+/** Responde a lista paginada (`/api/movies?page=&size=`) com `buildMoviesPage`. */
+export async function mockMoviesListApi(page: Page) {
+  await page.route(
+    (url) => url.origin === API_ORIGIN && url.pathname === '/api/movies',
+    (route) => {
+      const params = new URL(route.request().url()).searchParams
+      return route.fulfill({
+        json: buildMoviesPage({
+          page: Number(params.get('page')),
+          size: Number(params.get('size')),
+        }),
+      })
+    },
+  )
 }

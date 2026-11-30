@@ -1,8 +1,9 @@
-import { mockDashboardApi } from './api'
+import { mockDashboardApi, mockMoviesListApi } from './api'
 import { expect, test } from './test'
 
 test.beforeEach(async ({ page }) => {
   await mockDashboardApi(page)
+  await mockMoviesListApi(page)
 })
 
 test('navigates between the views through the menu', async ({ page }) => {

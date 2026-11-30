@@ -121,3 +121,44 @@ export const legacyServerError = {
   timestamp: '2026-11-30 19:08',
   message: 'Page index must not be less than zero',
 }
+
+/**
+ * Gera uma página no formato `PageMovieResponse` para qualquer `page`/`size`,
+ * imitando o comportamento observado da API (ordem por id; página além do fim vazia).
+ */
+export function buildMoviesPage({
+  page,
+  size,
+  totalElements = 206,
+}: {
+  page: number
+  size: number
+  totalElements?: number
+}) {
+  const totalPages = Math.ceil(totalElements / size)
+  const firstId = page * size + 1
+  const count = Math.max(0, Math.min(size, totalElements - page * size))
+  const content = Array.from({ length: count }, (_, index) => {
+    const id = firstId + index
+    return {
+      id,
+      year: 1980 + Math.floor((id - 1) / 5),
+      title: `Movie ${id}`,
+      studios: ['Studio'],
+      producers: ['Producer'],
+      winner: id % 5 === 1,
+    }
+  })
+
+  return {
+    content,
+    totalElements,
+    totalPages,
+    number: page,
+    size,
+    numberOfElements: count,
+    first: page === 0,
+    last: page >= totalPages - 1,
+    empty: count === 0,
+  }
+}

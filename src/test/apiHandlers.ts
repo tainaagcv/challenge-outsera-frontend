@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import {
   apiUrl,
+  buildMoviesPage,
   producerIntervals,
   studiosWithWinCount,
   winnersOf1990,
@@ -23,3 +24,14 @@ export const dashboardHandlers = [
     return HttpResponse.json(year === '1990' ? winnersOf1990 : [])
   }),
 ]
+
+/** Lista paginada: responde qualquer `page`/`size` com `buildMoviesPage`. */
+export const moviesListHandler = http.get(apiUrl(''), ({ request }) => {
+  const params = new URL(request.url).searchParams
+  return HttpResponse.json(
+    buildMoviesPage({
+      page: Number(params.get('page')),
+      size: Number(params.get('size')),
+    }),
+  )
+})
