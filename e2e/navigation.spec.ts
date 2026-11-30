@@ -1,4 +1,9 @@
+import { mockDashboardApi } from './api'
 import { expect, test } from './test'
+
+test.beforeEach(async ({ page }) => {
+  await mockDashboardApi(page)
+})
 
 test('navigates between the views through the menu', async ({ page }) => {
   await page.goto('/')

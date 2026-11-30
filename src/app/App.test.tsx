@@ -1,11 +1,17 @@
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { dashboardHandlers } from '../test/apiHandlers'
 import { expectNoAccessibilityViolations } from '../test/accessibility'
 import { renderApp } from '../test/renderApp'
+import { server } from '../test/server'
 
 const mainNav = () => screen.getByRole('navigation', { name: 'Main' })
 
 describe('application shell', () => {
+  beforeEach(() => {
+    server.use(...dashboardHandlers)
+  })
+
   it('opens the Dashboard at / (CA-01)', () => {
     renderApp('/')
 

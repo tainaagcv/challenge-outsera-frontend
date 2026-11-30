@@ -6,6 +6,7 @@ interface QueryStateProps {
   /** Considerado apenas em `success`. */
   isEmpty?: boolean
   emptyMessage: string
+  /** Frase base do erro; "Please try again." é acrescentado quando há retentativa. */
   errorMessage: string
   /** Só é passado para falhas recuperáveis (D-10); sem ele, não há botão. */
   onRetry?: () => void
@@ -32,7 +33,9 @@ export function QueryState({
   if (status === 'error') {
     return (
       <div role="alert" className={styles.error}>
-        <p className={styles.message}>{errorMessage}</p>
+        <p className={styles.message}>
+          {onRetry ? `${errorMessage} Please try again.` : errorMessage}
+        </p>
         {onRetry && (
           <button type="button" className={styles.retry} onClick={onRetry}>
             Try again

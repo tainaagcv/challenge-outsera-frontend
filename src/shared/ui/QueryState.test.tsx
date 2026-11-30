@@ -5,7 +5,7 @@ import { QueryState } from './QueryState'
 
 const messages = {
   emptyMessage: 'No results found',
-  errorMessage: 'Unable to load data. Please try again',
+  errorMessage: 'Unable to load data.',
 }
 
 describe('QueryState', () => {
@@ -40,7 +40,7 @@ describe('QueryState', () => {
     )
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Unable to load data. Please try again',
+      'Unable to load data. Please try again.',
     )
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(onRetry).toHaveBeenCalledTimes(1)
@@ -53,7 +53,9 @@ describe('QueryState', () => {
       </QueryState>,
     )
 
-    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /^Unable to load data\.$/,
+    )
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 

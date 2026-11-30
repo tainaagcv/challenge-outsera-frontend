@@ -11,6 +11,6 @@ export const movieQueryKeys = {
     [...movieQueryKeys.all, 'studios-with-win-count'] as const,
   producerIntervals: () =>
     [...movieQueryKeys.all, 'producer-intervals'] as const,
-  winnersByYear: (year: number) =>
+  winnersByYear: (year: number | null) =>
     [...movieQueryKeys.all, 'winners-by-year', year] as const,
 }
