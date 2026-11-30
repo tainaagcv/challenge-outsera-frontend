@@ -1,4 +1,5 @@
 import styles from './DashboardPage.module.css'
+import { ProducerIntervalsPanel } from './ProducerIntervalsPanel'
 import { TopStudiosPanel } from './TopStudiosPanel'
 import { YearsWithMultipleWinnersPanel } from './YearsWithMultipleWinnersPanel'
 
@@ -10,6 +11,7 @@ export function DashboardPage() {
       <div className={styles.grid}>
         <YearsWithMultipleWinnersPanel />
         <TopStudiosPanel />
+        <ProducerIntervalsPanel />
       </div>
     </>
   )
