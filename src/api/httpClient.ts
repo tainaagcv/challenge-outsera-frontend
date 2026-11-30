@@ -35,11 +35,14 @@ export async function getJson(
     })
 
     if (!response.ok) {
+      // Pela especificação do Fetch, o sinal passado ao fetch também aborta a
+      // leitura do corpo; essa falha propaga e não vira erro HTTP.
+      const detail = await readErrorDetail(response)
       throw new ApiError({
         kind: 'http',
         status: response.status,
         message: `HTTP ${response.status} for ${url.pathname}`,
-        detail: await readErrorDetail(response),
+        detail,
       })
     }
 
@@ -65,16 +68,26 @@ async function readJson(response: Response, url: URL): Promise<unknown> {
   }
 }
 
+/**
+ * Extrai o detalhe de um corpo de erro em um dos dois formatos da API.
+ * Só a interpretação do corpo é tolerante; falhas de leitura (abort, timeout)
+ * são propagadas para `classifyFailure`.
+ */
 async function readErrorDetail(
   response: Response,
 ): Promise<string | undefined> {
+  const text = await response.text()
+
+  let json: unknown
   try {
-    const body = apiErrorBodySchema.safeParse(await response.json())
-    if (!body.success) return undefined
-    return 'detail' in body.data ? body.data.detail : body.data.message
+    json = JSON.parse(text)
   } catch {
     return undefined
   }
+
+  const body = apiErrorBodySchema.safeParse(json)
+  if (!body.success) return undefined
+  return 'detail' in body.data ? body.data.detail : body.data.message
 }
 
 function classifyFailure(

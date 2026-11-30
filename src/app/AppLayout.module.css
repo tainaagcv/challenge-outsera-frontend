@@ -1,0 +1,96 @@
+.layout {
+  display: grid;
+  grid-template-areas:
+    'header header'
+    'sidebar main';
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+
+.skipLink {
+  position: absolute;
+  left: var(--space-2);
+  top: -100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  z-index: 1;
+}
+
+.skipLink:focus {
+  top: var(--space-2);
+}
+
+.header {
+  grid-area: header;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-header);
+  color: var(--color-header-text);
+}
+
+.brand {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.sidebar {
+  grid-area: sidebar;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+}
+
+.navList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  display: block;
+  padding: var(--space-1) 0;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  text-decoration: underline;
+}
+
+.navLink[aria-current='page'] {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.main {
+  grid-area: main;
+  min-width: 0;
+  padding: var(--space-6) var(--space-4);
+}
+
+.main:focus {
+  outline: none;
+}
+
+/* D-09: abaixo de 768 px o menu passa para cima, sem layout mobile dedicado. */
+@media (max-width: 767px) {
+  .layout {
+    grid-template-areas:
+      'header'
+      'sidebar'
+      'main';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .navList {
+    display: flex;
+    gap: var(--space-4);
+  }
+}

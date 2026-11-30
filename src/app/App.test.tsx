@@ -1,22 +1,80 @@
-import { render, screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { expectNoAccessibilityViolations } from '../test/accessibility'
-import { App } from './App'
+import { renderApp } from '../test/renderApp'
 
-describe('App', () => {
-  it('renders the application title', () => {
-    render(<App />)
+const mainNav = () => screen.getByRole('navigation', { name: 'Main' })
+
+describe('application shell', () => {
+  it('opens the Dashboard at / (CA-01)', () => {
+    renderApp('/')
 
     expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: 'Golden Raspberry Awards',
-      }),
+      screen.getByRole('heading', { level: 1, name: 'Dashboard' }),
     ).toBeInTheDocument()
   })
 
-  it('has no detectable accessibility violations', async () => {
-    const { container } = render(<App />)
+  it('opens the movie list at /movies (CA-01)', () => {
+    renderApp('/movies')
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'List movies' }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows a menu with links to both views (CA-02)', () => {
+    renderApp('/')
+
+    const links = within(mainNav()).getAllByRole('link')
+    expect(links.map((link) => link.textContent)).toEqual(['Dashboard', 'List'])
+  })
+
+  it('navigates through the menu and marks the current view (CA-02, CA-03)', async () => {
+    const { router, user } = renderApp('/')
+    const nav = within(mainNav())
+
+    expect(nav.getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+
+    await user.click(nav.getByRole('link', { name: 'List' }))
+
+    expect(router.state.location.pathname).toBe('/movies')
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'List movies' }),
+    ).toBeInTheDocument()
+    expect(nav.getByRole('link', { name: 'List' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(nav.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute(
+      'aria-current',
+    )
+  })
+
+  it('shows a not found page with a link to the Dashboard (CA-04)', async () => {
+    const { router, user } = renderApp('/does-not-exist')
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Page not found' }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Go to the Dashboard' }))
+    expect(router.state.location.pathname).toBe('/')
+  })
+
+  it('offers a skip link to the main content', () => {
+    renderApp('/')
+
+    expect(
+      screen.getByRole('link', { name: 'Skip to content' }),
+    ).toHaveAttribute('href', '#main-content')
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content')
+  })
+
+  it('has no detectable accessibility violations (CA-71)', async () => {
+    const { container } = renderApp('/')
 
     await expectNoAccessibilityViolations(container)
   })

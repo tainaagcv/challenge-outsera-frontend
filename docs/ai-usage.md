@@ -255,3 +255,38 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 **Verificação do agente (shell local, `node_modules` da usuária):** `tsc -b` acusou `TS2345` em `src/api/moviesApi.test.ts` (corpo `unknown` passado a `HttpResponse.json`); corrigido tipando o corpo com `Parameters<typeof HttpResponse.json>[0]`. Depois: `tsc -b`, `eslint .` e `prettier --check .` → exit 0.
 
 **Execução 2 (usuária, suíte completa; conferida pelo agente em `verify-inc2.log`):** `pnpm lint`, `pnpm typecheck`, `pnpm test:coverage` (39/39 testes em 4 arquivos; 100% de linhas, branches, funções e statements em `src/api` e `src/app`), `pnpm build` e `pnpm test:e2e` (1/1) passaram. O bundle (68,54 kB gzip) não mudou: a camada de API ainda não é importada pela aplicação; o impacto do Zod será medido no incremento 3. Log temporário removido antes do commit.
+
+## 2026-11-30 — Interação 16 (Claude): incremento 3 — shell da aplicação
+
+**Pedido da usuária:** seguir para o incremento 3 ("Sim").
+
+**Arquivos criados ou alterados:**
+- Estilos (ADR-0005): `src/styles/tokens.css` (cores, espaçamentos, raio, fonte), `src/styles/global.css` (reset mínimo, foco visível, `.visually-hidden`).
+- App: `src/app/App.tsx` (providers; recebe o router de fora para os testes usarem memory router), `src/app/routes.ts` (`/`, `/movies`, `*`), `src/app/AppLayout.tsx` + CSS Module (barra superior, menu lateral com `NavLink`/`aria-current`, link "Skip to content"; abaixo de 768 px o menu sobe — D-09), `src/app/NotFoundPage.tsx`, `src/app/queryClient.ts` (`retry: false`, `refetchOnWindowFocus: false`, `staleTime` 5 min — ADR-0003), `src/main.tsx` (browser router e CSS global).
+- Páginas provisórias: `src/features/dashboard/DashboardPage.tsx` e `src/features/movies/MoviesPage.tsx` (só o título; conteúdo nos incrementos 4 e 5).
+- API: `src/api/queryKeys.ts`; `isRetryableError` em `src/api/ApiError.ts` (decide se a interface mostra "Try again").
+- Componentes compartilhados: `src/shared/ui/Panel.tsx`, `DataTable.tsx` (tabela com `caption`, `th scope="col"` e rolagem horizontal interna), `QueryState.tsx` (carregando, vazio, erro com retentativa opcional) e respectivos CSS Modules.
+- Testes: `src/app/App.test.tsx` (rotas, menu, `aria-current`, 404, skip link, axe), `src/app/queryClient.test.ts`, `src/api/queryKeys.test.ts`, testes de `Panel`, `DataTable` e `QueryState`, `isRetryableError`; `src/test/renderApp.tsx` (helper).
+- E2E: `e2e/navigation.spec.ts` (menu e `aria-current`, deep link + reload no build, 404); `e2e/smoke.spec.ts` ajustado ao novo layout.
+
+**Dependências novas:** `react-router` (ADR-0001) e `@tanstack/react-query` (ADR-0003), a instalar pela usuária.
+
+**Verificação do agente (shell local):** `eslint .` e `prettier --check .` → exit 0. Typecheck e testes dependem das dependências novas.
+
+**Execução 1 (usuária; `verify-inc3.log` conferido pelo agente):** `pnpm add react-router @tanstack/react-query` (8.5.3 e 5.108.4). Lint, typecheck, 57/57 testes em 9 arquivos (cobertura 100%), build (JS 106,79 kB gzip; CSS 0,94 kB gzip) e E2E 4/4 passaram.
+
+**Revisão de código da usuária — dois achados:**
+1. `src/api/httpClient.ts`: `readErrorDetail` engolia qualquer rejeição de `response.json()`. Se o sinal do chamador ou o timeout abortasse a leitura do corpo de uma resposta não-2xx, a função devolvia `undefined`, `getJson` lançava `ApiError` HTTP e `classifyFailure` o devolvia antes de classificar timeout/cancelamento.
+2. `src/shared/ui/DataTable.tsx`: o contêiner com rolagem horizontal não era alcançável pelo teclado.
+
+**Correções:**
+1. Nova função `readBody(response, signal)`: lê o corpo como texto e rejeita com o motivo do abort se o sinal disparar durante a leitura (não depende de o runtime ligar o sinal do fetch ao corpo). Usada no corpo de sucesso e no de erro. `readErrorDetail` só tolera falha de interpretação (JSON inválido ou formato desconhecido); falhas de leitura propagam para `classifyFailure`.
+   Testes novos com corpo que nunca termina (stream com `highWaterMark: 0`, confirmando que a leitura começou): respostas 500 e 200 viram `timeout` (não `http`) aos 10 s; abort do chamador durante a leitura de um corpo de erro propaga `AbortError`.
+2. Contêiner de rolagem com `role="region"`, nome vindo da `caption` (`aria-labelledby`) e `tabIndex={0}`. Testes novos: o contêiner recebe foco por Tab e axe sem violações.
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0.
+
+**Execução 2 (usuária):** 62/62 testes, build e E2E 4/4 passaram; cobertura de linhas e branches 100%, mas funções 97,29%. O `lcov.info` mostrou que o `onAbort` de `readBody` nunca executou: nos testes, a leitura do corpo já era rejeitada pelo próprio `fetch` ao abortar o sinal (comportamento previsto na especificação do Fetch), e a proteção extra não era exercitada.
+**Ajuste:** `readBody` removida por ser redundante e não testável; `readJson` e `readErrorDetail` voltam a usar `response.text()` diretamente, e a correção essencial permanece: só a interpretação do corpo de erro é tolerante, falhas de leitura propagam para `classifyFailure`. Os testes de corpo travado (timeout em 500 e 200; abort do chamador em corpo de erro) continuam cobrindo o comportamento.
+
+**Execução 3 (usuária; conferida pelo agente em `verify-inc3.log`):** lint, typecheck, 62/62 testes em 9 arquivos (cobertura 100% de statements, branches, funções e linhas), build (JS 106,79 kB gzip; CSS 0,94 kB gzip) e E2E 4/4 passaram. Log temporário removido antes do commit.

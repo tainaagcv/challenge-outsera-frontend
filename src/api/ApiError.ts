@@ -32,3 +32,8 @@ export class ApiError extends Error {
       (kind === 'http' && status !== undefined && isRetryableStatus(status))
   }
 }
+
+/** Decide se a interface oferece "Try again" (D-10). Erros que não são `ApiError` não são recuperáveis. */
+export function isRetryableError(error: unknown): boolean {
+  return error instanceof ApiError && error.retryable
+}

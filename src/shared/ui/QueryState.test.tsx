@@ -1,0 +1,69 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { QueryState } from './QueryState'
+
+const messages = {
+  emptyMessage: 'No results found',
+  errorMessage: 'Unable to load data. Please try again',
+}
+
+describe('QueryState', () => {
+  it('announces loading while pending (CA-10)', () => {
+    render(
+      <QueryState status="pending" {...messages}>
+        content
+      </QueryState>,
+    )
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading…')
+    expect(screen.queryByText('content')).not.toBeInTheDocument()
+  })
+
+  it('shows the empty message, distinct from the error (CA-11)', () => {
+    render(
+      <QueryState status="success" isEmpty {...messages}>
+        content
+      </QueryState>,
+    )
+
+    expect(screen.getByRole('status')).toHaveTextContent('No results found')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('shows the error with a retry button that calls onRetry (CA-12, CA-13)', async () => {
+    const onRetry = vi.fn()
+    render(
+      <QueryState status="error" onRetry={onRetry} {...messages}>
+        content
+      </QueryState>,
+    )
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Unable to load data. Please try again',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+
+  it('omits the retry button when the failure is not recoverable (D-10)', () => {
+    render(
+      <QueryState status="error" {...messages}>
+        content
+      </QueryState>,
+    )
+
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('renders the content on success', () => {
+    render(
+      <QueryState status="success" {...messages}>
+        content
+      </QueryState>,
+    )
+
+    expect(screen.getByText('content')).toBeInTheDocument()
+  })
+})

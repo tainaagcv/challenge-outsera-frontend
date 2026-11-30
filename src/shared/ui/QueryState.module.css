@@ -1,0 +1,19 @@
+.message {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.error .message {
+  color: var(--color-danger);
+}
+
+.retry {
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  color: var(--color-surface);
+  background: var(--color-primary);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}

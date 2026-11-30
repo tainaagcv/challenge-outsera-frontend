@@ -1,0 +1,54 @@
+import type { ReactNode } from 'react'
+import styles from './QueryState.module.css'
+
+interface QueryStateProps {
+  status: 'pending' | 'error' | 'success'
+  /** Considerado apenas em `success`. */
+  isEmpty?: boolean
+  emptyMessage: string
+  errorMessage: string
+  /** Só é passado para falhas recuperáveis (D-10); sem ele, não há botão. */
+  onRetry?: () => void
+  children: ReactNode
+}
+
+/** Estados de carregamento, erro e vazio de uma consulta (CA-10 a CA-13). */
+export function QueryState({
+  status,
+  isEmpty = false,
+  emptyMessage,
+  errorMessage,
+  onRetry,
+  children,
+}: QueryStateProps) {
+  if (status === 'pending') {
+    return (
+      <p role="status" className={styles.message}>
+        Loading…
+      </p>
+    )
+  }
+
+  if (status === 'error') {
+    return (
+      <div role="alert" className={styles.error}>
+        <p className={styles.message}>{errorMessage}</p>
+        {onRetry && (
+          <button type="button" className={styles.retry} onClick={onRetry}>
+            Try again
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  if (isEmpty) {
+    return (
+      <p role="status" className={styles.message}>
+        {emptyMessage}
+      </p>
+    )
+  }
+
+  return children
+}

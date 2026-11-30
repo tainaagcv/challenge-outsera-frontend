@@ -6,7 +6,7 @@ import {
   problemDetailsError,
 } from '../test/fixtures/api'
 import { server } from '../test/server'
-import { ApiError } from './ApiError'
+import { ApiError, isRetryableError } from './ApiError'
 import { REQUEST_TIMEOUT_MS } from './config'
 import { getJson } from './httpClient'
 
@@ -46,6 +46,37 @@ function trackRequestTimeoutTimer() {
       )
     },
   }
+}
+
+/** Resposta cujo corpo nunca termina; `bodyRead.started` indica que alguém começou a lê-lo. */
+function stalledBodyResponse(status: number) {
+  const bodyRead = { started: false }
+  server.use(
+    http.get(
+      endpoint,
+      () =>
+        new HttpResponse(
+          new ReadableStream(
+            {
+              pull() {
+                bodyRead.started = true
+                return new Promise<void>(() => {})
+              },
+            },
+            { highWaterMark: 0 },
+          ),
+          { status, headers: { 'Content-Type': 'application/json' } },
+        ),
+    ),
+  )
+  return bodyRead
+}
+
+async function untilBodyReadStarts(bodyRead: { started: boolean }) {
+  for (let attempt = 0; attempt < 50 && !bodyRead.started; attempt += 1) {
+    await vi.advanceTimersByTimeAsync(0)
+  }
+  expect(bodyRead.started, 'a leitura do corpo deveria ter começado').toBe(true)
 }
 
 async function untilReceived(received: { signal?: AbortSignal }) {
@@ -192,6 +223,40 @@ describe('getJson', () => {
     })
   })
 
+  describe('abort while reading the response body', () => {
+    it.each([500, 200])(
+      'reports a timeout, not an HTTP error, when the HTTP %i body stalls',
+      async (status) => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+        const bodyRead = stalledBodyResponse(status)
+
+        const result = getJson(url).catch((caught: unknown) => caught)
+        await untilBodyReadStarts(bodyRead)
+        await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS)
+
+        const error = await result
+        expect(error).toBeInstanceOf(ApiError)
+        expect(error).toMatchObject({ kind: 'timeout', status: undefined })
+      },
+    )
+
+    it('propagates a caller abort during an error body read', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      const bodyRead = stalledBodyResponse(500)
+      const controller = new AbortController()
+
+      const result = getJson(url, { signal: controller.signal }).catch(
+        (caught: unknown) => caught,
+      )
+      await untilBodyReadStarts(bodyRead)
+      controller.abort()
+
+      const error = await result
+      expect(error).not.toBeInstanceOf(ApiError)
+      expect(error).toMatchObject({ name: 'AbortError' })
+    })
+  })
+
   describe('cancellation by the caller (CA-64)', () => {
     it('propagates the abort without turning it into an ApiError and releases the timer', async () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
@@ -224,5 +289,17 @@ describe('getJson', () => {
       ).rejects.toMatchObject({ name: 'AbortError' })
       expect(handler).not.toHaveBeenCalled()
     })
+  })
+})
+
+describe('isRetryableError', () => {
+  it('is true only for retryable ApiErrors', () => {
+    expect(
+      isRetryableError(new ApiError({ kind: 'network', message: 'x' })),
+    ).toBe(true)
+    expect(
+      isRetryableError(new ApiError({ kind: 'contract', message: 'x' })),
+    ).toBe(false)
+    expect(isRetryableError(new Error('x'))).toBe(false)
   })
 })
