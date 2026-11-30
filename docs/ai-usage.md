@@ -334,3 +334,44 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 2. `src/api/retry.test.ts`: `ApiError` recuperável (503) → função que chama `refetch` (e só ao ser invocada); `ApiError` não recuperável (404) → `undefined`; erro que não é `ApiError` → `undefined`.
 3. `docs/adr/0002-fronteiras-da-aplicacao.md`: `api/` passa a incluir "política de retentativa (D-10)".
 4. Verificação no shell local: `eslint .` → exit 0; `prettier --check .` → exit 0; `tsc -b` → exit 0. A suíte Vitest não roda nesse shell (binários nativos do macOS); `retry.test.ts` será executado na próxima execução completa da usuária e no CI.
+
+## 2026-11-30 — Interação 19 (Claude): incremento 5 — lista paginada
+
+**Pedido da usuária:** "continua a implementação do incremento 5".
+
+**Arquivos criados ou alterados:**
+- `src/shared/yearInput.ts` (+ teste): movido de `features/dashboard` com `git mv`, porque a lista também precisa validar o ano da URL (D-05) e uma feature não importa outra.
+- `src/features/movies/movieListParams.ts`: `parseMovieListParams` (página inteira ≥ 1, ano de 4 dígitos, `winner` só `true`/`false`; o resto é descartado — CA-51), `toSearchParams` (forma canônica, página 1 omitida) e `toApiParams` (página 0-based, `size` 15 — D-02, D-03).
+- `src/features/movies/useMovieListParams.ts`: URL como fonte de verdade; URL não canônica é corrigida com `replace` (sem histórico redundante).
+- `src/features/movies/moviesQueries.ts`: `useMoviesPage` com `placeholderData: keepPreviousData` (CA-53).
+- `src/features/movies/MoviesPage.tsx` + CSS Module: tabela ID, Year, Title, Winner? (Yes/No); legenda descreve a página exibida (`data.number + 1`), inclusive durante o carregamento; aviso "Updating…" com `aria-busy`; estado vazio com "Go to the first page" para página além do fim (CA-52); erro com retentativa (D-10).
+- `src/shared/ui/Pagination.tsx` + CSS Module: primeira, anterior, até 5 números, próxima, última; `aria-current`; botões desabilitados nos extremos (CA-43).
+- Fixtures: `buildMoviesPage` em `src/test/fixtures/api.ts` (gera qualquer página no formato da API), `moviesListHandler` em `src/test/apiHandlers.ts`, `mockMoviesListApi` em `e2e/api.ts`.
+- Testes: `movieListParams.test.ts`, `Pagination.test.tsx`, `MoviesPage.test.tsx` (CA-40 a CA-43, CA-50 a CA-54, erro, axe); `App.test.tsx` registra o handler da lista.
+- E2E: `e2e/movies.spec.ts` (paginação na URL, reload, voltar/avançar, normalização de URL inválida); `navigation.spec.ts` mocka a lista.
+
+**Observação:** CA-50 está parcialmente atendido — os filtros da URL já são lidos e enviados à API; os campos que exibem esses valores entram no incremento 6.
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0.
+
+**Execução 1 (usuária; `verify-inc5.log` conferido pelo agente antes de apagá-lo):** 157/157 testes em 20 arquivos (cobertura 100%), build (JS 137,41 kB gzip) e E2E 9/9 passaram.
+
+## 2026-11-30 — Interação 20 (Claude): revisão do incremento 5 pela usuária
+
+**Pedido da usuária (resumo):** antes do commit, (1) a paginação deve usar só o que veio da API (página atual, `first`, `last`), porque durante o carregamento a tabela mostrava uma página e a paginação marcava outra, e o botão da página atual deve ficar desabilitado — registrar como D-17; (2) limitar o parser de página a 2147483647 e tratar valores acima como página 1, com teste; (3) atualizar o ADR-0002 explicando que `shared/` também guarda funções puras usadas pelas duas features; (4) anotar no plano, para o incremento 7, uma mensagem própria para página inexistente e o "Updating…" fora do contêiner com `aria-busy`; (5) ordenar os imports do `retry` nos painéis, apagar `verify-inc5.log` e ignorar `verify-*.log`; (6) rodar todas as verificações e separar em commits (move do `yearInput`, parser, paginação, lista, documentação); perguntar antes se algo conflitar com a spec.
+
+**Análise de conflito com a spec:** nenhum. D-17 refina CA-43 e é compatível com ADR-0003 (a URL segue sendo a fonte de verdade da página pedida; a paginação descreve a página exibida) e com CA-53. O limite de página é um caso a mais de normalização em CA-51.
+
+**Ações:**
+1. `src/shared/ui/Pagination.tsx`: props `currentPage`, `totalPages`, `isFirst`, `isLast` (todos da resposta); botão da página atual desabilitado com `aria-current`; CSS mantém o destaque da página atual. `MoviesPage.tsx` passa `data.number + 1`, `data.totalPages`, `data.first` e `data.last`.
+2. `src/features/movies/movieListParams.ts`: `MAX_PAGE = 2_147_483_647` (int32); acima disso, página 1. Testes: `page=2147483647` aceito; `2147483648` e `99999999999999999999` → 1.
+3. Testes: `Pagination.test.tsx` reescrito (flags `first`/`last` da API, botão atual desabilitado); `MoviesPage.test.tsx` verifica que, durante o carregamento, tabela e paginação descrevem a mesma página.
+4. Imports do `retry` ordenados nos quatro painéis do Dashboard.
+5. `verify-inc5.log` apagado; `verify-*.log` no `.gitignore`.
+6. Docs: D-17 em `requirements.md`; CA-43 e CA-51 em `acceptance-criteria.md`; `shared/` no ADR-0002; pendências (a) e (b) no incremento 7 do plano.
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0. Testes, build e E2E não rodam nesse shell (binários nativos do macOS).
+
+**Execução 2 (usuária; conferida pelo agente em `verify-inc5.log`, removido em seguida):** lint, typecheck, 161/161 testes em 20 arquivos (cobertura 100% em statements, branches, funções e linhas), build (JS 137,48 kB gzip) e E2E 9/9 passaram.
+
+**Versionamento:** 5 commits — (1) move do `yearInput` + ordem dos imports nos painéis; (2) parser da lista com limite de página; (3) componente de paginação; (4) página da lista, hook de URL, query, fixtures e E2E; (5) documentação + `.gitignore`. Antes de cada commit intermediário, `eslint .` e `tsc -b` no shell local com os arquivos daquele commit isolados; a suíte completa rodou sobre o estado final.

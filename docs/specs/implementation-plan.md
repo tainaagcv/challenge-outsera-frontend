@@ -24,9 +24,9 @@
 | 4b | Painel **top 3 estúdios** | CA-21 a CA-23 | Teste unitário de `selectTopStudios` com empate no 3º lugar (D-06) |
 | 4c | Painel **intervalos de produtores** | CA-24, CA-25 | Fixture com múltiplos produtores (D-11) |
 | 4d | Painel **vencedores por ano** | CA-26 a CA-29 | Contagem de requisições = 0 para entrada inválida (D-07); E2E da busca. **Incremento 4 concluído** (106 testes; cobertura 100%; bundle 136,18 kB gzip) |
-| 5 | **Lista paginada**: tabela, `Pagination`, estado na URL (`parseMovieListParams`), `placeholderData` | CA-40 a CA-43, CA-50 a CA-54 | Teste de respostas fora de ordem; E2E de paginação e reload |
+| 5 | **Lista paginada**: tabela, `Pagination`, estado na URL (`parseMovieListParams`), `placeholderData` | CA-40 a CA-43, CA-50 a CA-54 | Teste de respostas fora de ordem; E2E de paginação e reload. CA-50: filtros da URL já são lidos e enviados à API; os campos que os exibem entram no incremento 6. **Concluído** (161 testes; cobertura 100%; bundle 137,48 kB gzip) |
 | 6 | **Filtros**: ano (debounce 300 ms, validação, mantém último resultado aplicado) e vencedor; reset de página atômico | CA-44 a CA-49 | Fake timers (299 ms → 0 requisições; 300 ms → 1); entrada inválida mantém tabela e URL; E2E de filtros combinados na URL |
-| 7 | **Acessibilidade e responsividade** | CA-70 a CA-72 | axe em todos os estados; teclado; E2E sem rolagem horizontal em 768×1280 e 1280×800 |
+| 7 | **Acessibilidade e responsividade** | CA-70 a CA-72 | axe em todos os estados; teclado; E2E sem rolagem horizontal em 768×1280 e 1280×800. Pendências anotadas na revisão do incremento 5: (a) mensagem própria para página inexistente, diferente de "No movies found." (usado também para filtro sem resultado); (b) mover o aviso "Updating…" para fora do contêiner com `aria-busy`, para que leitores de tela o anunciem |
 | 8 | **README final e publicação** | CA-74, CA-77 | Clone limpo seguindo só o README; repositório público (D-12); baseline de bundle e Lighthouse (NF-50). Deploy opcional |
 | 9 | **Autorrevisão** com checklist de code review; revisão final dos ADRs | Todos | Limitações conhecidas no README (ex.: empate no top 3, D-06) |
 

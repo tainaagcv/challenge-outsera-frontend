@@ -46,7 +46,7 @@
 | CA-40 | Tabela "List movies" com colunas ID, Year, Title, Winner?; Winner? exibe "Yes"/"No". | Fixture |
 | CA-41 | (D-02, D-03) Sem parâmetros, a lista requisita `page=0&size=15` e a UI indica página 1. | MSW verifica query |
 | CA-42 | Paginação com controles primeira, anterior, números, próxima, última (anexo 2). Clicar na página N requisita `page=N-1` e atualiza `?page=N` na URL. | Teste de componente |
-| CA-43 | Primeira/anterior desabilitadas na página 1; próxima/última desabilitadas quando `last` é `true`. | Fixture com `first`/`last` |
+| CA-43 | (D-17) Primeira/anterior desabilitadas quando a API indica `first`; próxima/última desabilitadas quando indica `last`; o botão da página exibida fica desabilitado e com `aria-current="page"`. Durante o carregamento de outra página, a paginação continua descrevendo a página exibida. | Fixture com `first`/`last`; teste com resposta atrasada |
 | CA-44 | (RF-05a, D-05) Digitar um ano válido aplica o filtro **300 ms** após a última tecla, requisitando `year=AAAA` com `page=0`; antes de 300 ms não há requisição; valores intermediários ("1", "19", "198") não geram requisição. | Fake timers (avançar 299 ms → 0 requisições; 300 ms → 1) + contagem no MSW |
 | CA-45 | (RF-05a) Limpar o ano remove o parâmetro `year` da requisição e da URL. | Teste de componente |
 | CA-46 | (RF-05a, D-05) Ano inválido (não numérico, ≠ 4 dígitos, zero) não gera requisição, mostra mensagem de validação associada ao campo (`aria-describedby`/`aria-invalid`) e **mantém na tabela os resultados do último filtro aplicado**, com a URL inalterada. | MSW conta requisições; tabela e URL comparadas antes/depois |
@@ -54,7 +54,7 @@
 | CA-48 | Filtros combinam (ano **e** vencedor na mesma requisição). | MSW verifica query |
 | CA-49 | Mudar qualquer filtro volta para a página 1 numa única atualização (uma única requisição com os valores finais). | Contagem de requisições |
 | CA-50 | Recarregar `/movies?page=3&year=1986&winner=true` restaura filtros e página, e os campos mostram esses valores. | Teste com rota inicial |
-| CA-51 | Parâmetros inválidos na URL (`page=0`, `page=-2`, `page=abc`, `year=12`, `winner=maybe`) são normalizados (página 1, filtro removido) e nunca chegam à API. | Teste unitário do parser + MSW |
+| CA-51 | Parâmetros inválidos na URL (`page=0`, `page=-2`, `page=abc`, `page` acima de 2147483647 — limite de int32 da API —, `year=12`, `winner=maybe`) são normalizados (página 1, filtro removido) e nunca chegam à API. | Teste unitário do parser + MSW |
 | CA-52 | Página além do total mostra estado vazio coerente com opção de voltar à página 1. | Fixture `content: []`, `totalPages: 14`, `number: 99` |
 | CA-53 | Durante a troca de página, os dados anteriores permanecem visíveis com indicação de atualização, e uma resposta antiga nunca substitui a da página atual. | MSW com atrasos diferentes |
 | CA-54 | Voltar/avançar do navegador restaura a página e os filtros anteriores. | Teste com histórico de memória |
