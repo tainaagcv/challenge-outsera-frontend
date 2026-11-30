@@ -322,3 +322,15 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 **Execução 2 (usuária; conferida pelo agente em `verify-inc4.log`):** lint, typecheck, 106/106 testes em 16 arquivos (cobertura 100% em statements, branches, funções e linhas), build (JS 136,18 kB gzip) e E2E 6/6 passaram. Log temporário removido.
 
 **Versionamento:** o incremento foi dividido em 5 commits (base compartilhada, 4a, 4b, 4c e 4d). Antes de cada commit intermediário o agente executou `eslint .` e `tsc -b` no shell local com o estado daquele commit; a suíte completa foi executada pela usuária sobre o estado final.
+
+## 2026-11-30 — Interação 18 (Claude): política de retentativa compartilhada
+
+**Contexto:** `retryHandler` estava em `src/features/dashboard/retry.ts`, mas a lista de filmes (incremento 5) também precisa dele, e uma feature não importa outra (ADR-0002). O agente propôs movê-lo para `src/api/`, já que não depende de React e só decide, a partir do `ApiError`, se a interface oferece "Try again".
+
+**Pedido da usuária:** mover para `src/api/retry.ts`, atualizar os imports, criar `src/api/retry.test.ts`, incluir a política de retentativa na descrição de `api/` no ADR-0002, registrar, rodar ESLint, Prettier e `tsc` e fazer o commit.
+
+**Ações:**
+1. `git mv src/features/dashboard/retry.ts src/api/retry.ts`; import interno ajustado para `./ApiError`; imports atualizados em `YearsWithMultipleWinnersPanel.tsx`, `TopStudiosPanel.tsx`, `ProducerIntervalsPanel.tsx` e `WinnersByYearPanel.tsx`.
+2. `src/api/retry.test.ts`: `ApiError` recuperável (503) → função que chama `refetch` (e só ao ser invocada); `ApiError` não recuperável (404) → `undefined`; erro que não é `ApiError` → `undefined`.
+3. `docs/adr/0002-fronteiras-da-aplicacao.md`: `api/` passa a incluir "política de retentativa (D-10)".
+4. Verificação no shell local: `eslint .` → exit 0; `prettier --check .` → exit 0; `tsc -b` → exit 0. A suíte Vitest não roda nesse shell (binários nativos do macOS); `retry.test.ts` será executado na próxima execução completa da usuária e no CI.

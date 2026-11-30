@@ -1,4 +1,4 @@
-import { isRetryableError } from '../../api/ApiError'
+import { isRetryableError } from './ApiError'
 
 /** "Try again" só para falhas recuperáveis (D-10); `undefined` esconde o botão. */
 export function retryHandler(query: {

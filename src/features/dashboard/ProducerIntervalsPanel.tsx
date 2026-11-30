@@ -4,7 +4,7 @@ import { Panel } from '../../shared/ui/Panel'
 import { QueryState } from '../../shared/ui/QueryState'
 import { useProducerIntervals } from './dashboardQueries'
 import styles from './ProducerIntervalsPanel.module.css'
-import { retryHandler } from './retry'
+import { retryHandler } from '../../api/retry'
 
 const columns: Column<ProducerInterval>[] = [
   { header: 'Producer', cell: (row) => row.producer },

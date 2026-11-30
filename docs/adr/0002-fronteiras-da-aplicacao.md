@@ -24,7 +24,7 @@ src/
   features/
     dashboard/   painéis, hooks de dados do dashboard, testes
     movies/      lista, filtros, paginação, estado de URL, testes
-  api/        cliente HTTP, ApiError, schemas Zod, funções por endpoint, query keys
+  api/        cliente HTTP, ApiError, schemas Zod, funções por endpoint, query keys, política de retentativa (D-10)
   shared/ui/  componentes genuinamente reutilizados (DataTable, Panel, QueryState, Pagination)
   test/       setup, servidor MSW, fixtures
 ```
