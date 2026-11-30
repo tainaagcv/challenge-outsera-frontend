@@ -218,3 +218,13 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 **Execução 3 (usuária, suíte completa):** Node v26.13.1, pnpm 12.23.0. `pnpm lint`, `pnpm typecheck`, `pnpm test:coverage` (5/5; cobertura 100% de linhas e branches), `pnpm build` (68,54 kB gzip) e `pnpm test:e2e` (1/1) passaram, conferido pelo agente no log. Log temporário `verify-inc1.log` removido antes do commit.
 
 **Pendências deste incremento:** confirmar a troca de `vitest-axe` por axe-core direto (ADR-0006); teste manual de CORS a partir de `localhost` (fica para o incremento 2, quando houver chamada à API); primeira execução do CI depende de publicar o repositório no GitHub.
+
+## 2026-11-30 — Interação 14 (Claude): publicação e alinhamento da documentação
+
+**Informado pela usuária:**
+- Push feito para `github.com/tainaagcv/challenge-outsera-frontend`. O agente verificou no shell local que `main` estava sincronizada com `origin/main`; ao abrir o repositório num navegador sem login, o GitHub respondeu 404 (repositório privado) e a usuária o tornou público (D-12).
+- O workflow de CI rodou sem erros no GitHub (resultado informado pela usuária; o agente não tem acesso à API do GitHub nesta sessão).
+- Confirmada a troca de `vitest-axe` por axe-core direto (ADR-0006).
+
+**Inconsistência apontada pela usuária:** CA-71 e o plano (incremento 1) ainda citavam `vitest-axe`.
+**Correções:** `docs/specs/acceptance-criteria.md` (CA-71 → axe-core) e `docs/specs/implementation-plan.md` (incremento 1 com axe-core e marcado como concluído; teste manual de CORS movido para o incremento 2). Busca por `vitest-axe` no repositório: restam apenas menções históricas neste registro.

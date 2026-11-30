@@ -75,7 +75,7 @@
 | ID | Critério | Evidência |
 |---|---|---|
 | CA-70 | (RNF-01, NF-01) Em 768×1280 e 1280×800 não há rolagem horizontal da página nas duas views (`document.documentElement.scrollWidth <= clientWidth`). | E2E Playwright (D-14) |
-| CA-71 | (NF-45) axe sem violações nas duas views (estados de sucesso, vazio e erro). | `vitest-axe` |
+| CA-71 | (NF-45) axe sem violações nas duas views (estados de sucesso, vazio e erro). | axe-core via `src/test/accessibility.ts` (contraste verificado no navegador real, NF-46) |
 | CA-72 | (NF-43) Menu, campos, select, botões e paginação operáveis só com teclado. | Teste com `userEvent.tab()` + verificação manual |
 | CA-73 | (RF-06, D-15, NF-31) O CI executa, nesta ordem e com sucesso: instalação com `--frozen-lockfile`, lint, typecheck, testes com cobertura **≥ 85% de linhas e de branches** (escopo em NF-32), build e E2E. Qualquer etapa com falha reprova o CI. | Execução do CI |
 | CA-74 | (RF-07, NF-20) Seguir só o README num clone limpo é suficiente para rodar, testar e gerar o build. | Execução manual registrada |
