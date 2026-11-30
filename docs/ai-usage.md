@@ -168,4 +168,53 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 2. Permissão de exclusão concedida pela usuária para a pasta do projeto (necessária para o git remover seus arquivos de trava).
 3. `git add -A` e `git commit -m "docs: SDD specs, ADRs 0001-0007 and AI usage log (increment 0)"`.
 
-**Próximo passo:** incremento 1 (base do projeto), após autorização da usuária.
+**Resultado:** commit `8a0254b` na branch `main` (15 arquivos).
+
+## 2026-11-30 — Interação 13 (Claude): incremento 1 — base do projeto
+
+**Pedido da usuária:** "autorizo o incremento 1".
+
+**Bloqueio de rede:** o registro do npm não estava acessível em nenhum dos ambientes do agente:
+- nuvem: `npm view vite version` → `getaddrinfo ENOTFOUND registry.npmjs.org`; via proxy → 403;
+- shell local do app: `npm view pnpm version` → 403 (host fora da lista de domínios permitidos).
+
+**Decisão da usuária:** o agente escreve os arquivos; a usuária roda instalação e verificações no próprio terminal e repassa a saída.
+
+**Arquivos criados pelo agente:**
+- Configuração: `package.json` (scripts e `engines`, sem dependências), `.nvmrc`, `.editorconfig`, `.prettierrc.json`, `.prettierignore`, `index.html`, `tsconfig.json`, `tsconfig.app.json` (`strict` + `noUncheckedIndexedAccess`), `tsconfig.node.json`, `vite.config.ts` (Vitest, cobertura com escopo de NF-32 e limite de 85%), `eslint.config.js` (regras de fronteira do ADR-0002 via `no-restricted-imports`), `playwright.config.ts` (preview local na porta 4173).
+- Código mínimo: `src/main.tsx`, `src/app/App.tsx`.
+- Testes: `src/app/App.test.tsx` (título e acessibilidade), `src/test/setup.ts` e `src/test/server.ts` (MSW com `onUnhandledRequest: 'error'`), `src/test/server.test.ts` (requisição sem handler falha; handlers são resetados), `src/test/accessibility.ts` (axe-core).
+- E2E: `e2e/test.ts` (fixture automática que bloqueia e reprova qualquer requisição fora do preview local), `e2e/smoke.spec.ts`.
+- CI: `.github/workflows/ci.yml` (install com `--frozen-lockfile`, lint, typecheck, cobertura, build, E2E; relatório do Playwright como artefato em falha).
+- `README.md` com pré-requisitos e comandos; `.gitignore` com saídas do Playwright.
+
+**Alteração proposta pelo agente, a confirmar pela usuária:** axe-core chamado diretamente em vez de `vitest-axe` (evita depender de um wrapper de matcher; o resultado verificado é o mesmo). ADR-0006 e NF-45 atualizados.
+
+**Execução 1 (usuária, terminal do Mac; saída em `verify-inc1.log`):** Node v26.13.1, pnpm 12.23.0. Versões instaladas por `pnpm add` sem restrição: React 19.3, Vite 8.4, Vitest 5.1.2, TypeScript 7.0.2, ESLint 10.16, typescript-eslint 8.74, MSW 3.0.8, Playwright 1.65.
+- `pnpm lint` → falhou: "typescript-eslint does not support TS 7.0".
+- `pnpm typecheck` e `pnpm build` → falharam: `onUnhandledRequest` não existe nas opções de `server.listen()` do MSW 3.
+- `pnpm test:coverage` → 3 de 5 testes passaram. Os 2 testes de `src/test/server.test.ts` que exigem falha para requisição sem handler **falharam porque a requisição chegou à API real** (HTTP 200): a opção inválida fez o MSW cair no padrão `warn`. Os testes de infraestrutura detectaram o problema que deviam detectar.
+- `pnpm test:e2e` → não iniciou (o build do `webServer` falhou).
+- Aviso do jsdom: `HTMLCanvasElement.getContext()` não implementado, disparado pela regra `color-contrast` do axe.
+
+**Correções:**
+1. `src/test/setup.ts`: `onUnhandledFrame: 'error'` (nome da opção no MSW 3, conferido em `msw/lib/_chunks/shared-options.d.ts`).
+2. `src/test/accessibility.ts`: regra `color-contrast` desativada no jsdom, que não renderiza; contraste (NF-46) fica para o navegador real.
+3. TypeScript fixado na linha 6 (`pnpm add -D typescript@^6`), compatível com typescript-eslint.
+
+**Execução 2 (usuária, após `pnpm add -D typescript@^6` → 6.0.3):**
+- `pnpm lint` → 1 erro: `@typescript-eslint/no-invalid-void-type` em `e2e/test.ts` (tipo `void` na fixture).
+- `pnpm typecheck` → passou.
+- `pnpm test:coverage` → 5/5 testes passaram; requisições sem handler agora são bloqueadas pelo MSW (`[MSW] Error`); cobertura 100% (único arquivo no escopo: `App.tsx`).
+- `pnpm build` → passou (JS 219,14 kB; 68,54 kB gzip).
+- `pnpm test:e2e` → 1/1 passou (Chromium, preview local).
+
+**Correções e verificações do agente (shell local do app, usando os `node_modules` instalados pela usuária):**
+1. `e2e/test.ts`: tipo da fixture `void` → `undefined`.
+2. `prettier --write src/app/App.test.tsx` (o Prettier apontou formatação).
+3. `eslint .` → exit 0; `prettier --check .` → exit 0; `tsc -b` → exit 0. (Vitest não roda nesse shell: os binários nativos instalados são do macOS.)
+4. Prova das regras de fronteira (ADR-0002): arquivos temporários com imports proibidos em `src/api`, `src/features/dashboard` e `src/shared` → `eslint` acusou os 5 imports proibidos (React e `app` em `api/`; `movies` e `app` em `dashboard/`; `api` em `shared/`). Arquivos temporários removidos em seguida.
+
+**Execução 3 (usuária, suíte completa):** Node v26.13.1, pnpm 12.23.0. `pnpm lint`, `pnpm typecheck`, `pnpm test:coverage` (5/5; cobertura 100% de linhas e branches), `pnpm build` (68,54 kB gzip) e `pnpm test:e2e` (1/1) passaram, conferido pelo agente no log. Log temporário `verify-inc1.log` removido antes do commit.
+
+**Pendências deste incremento:** confirmar a troca de `vitest-axe` por axe-core direto (ADR-0006); teste manual de CORS a partir de `localhost` (fica para o incremento 2, quando houver chamada à API); primeira execução do CI depende de publicar o repositório no GitHub.

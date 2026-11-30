@@ -20,7 +20,7 @@ O PDF pede "testes unitários de todas as funcionalidades". A API é externa e m
 ## Decisão
 
 **Unidade e componente**
-- Vitest + Testing Library + user-event + MSW + vitest-axe, em `jsdom`.
+- Vitest + Testing Library + user-event + MSW + axe-core, em `jsdom`. O axe-core é chamado diretamente por um helper de teste (`src/test/accessibility.ts`), sem wrapper de matcher (alteração registrada na Interação 13 do `ai-usage.md`).
 - Funções puras (`selectTopStudios`, `parseMovieListParams`, normalização de erros, schemas) testadas isoladamente.
 - Componentes testados pelo comportamento observável: sucesso, vazio, erro, retentativa manual, validação, debounce, filtros, paginação, respostas fora de ordem, timeout e cancelamento.
 - Fixtures em `src/test/fixtures`, derivadas dos payloads reais de 2026-11-30, incluindo os dois formatos de erro e um payload fora do contrato. Compartilhadas com o E2E.

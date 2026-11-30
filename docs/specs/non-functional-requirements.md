@@ -45,7 +45,7 @@
 | NF-42 | Todo campo tem label acessível (visível ou `aria-label` quando o anexo não mostra label). |
 | NF-43 | Todas as ações operáveis por teclado; foco visível. |
 | NF-44 | Resultados e erros anunciados por região `aria-live="polite"`. |
-| NF-45 | Testes automatizados com axe (`vitest-axe`) sem violações nas duas views. |
+| NF-45 | Testes automatizados com axe-core sem violações nas duas views. |
 | NF-46 | Contraste de texto ≥ 4.5:1 (WCAG 2.2 AA, critério 1.4.3). |
 
 ## Desempenho (não há meta no PDF — complementar)
