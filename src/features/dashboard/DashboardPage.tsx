@@ -1,4 +1,5 @@
 import styles from './DashboardPage.module.css'
+import { TopStudiosPanel } from './TopStudiosPanel'
 import { YearsWithMultipleWinnersPanel } from './YearsWithMultipleWinnersPanel'
 
 /** Quatro painéis com consultas e estados independentes (CA-14). */
@@ -8,6 +9,7 @@ export function DashboardPage() {
       <h1 className={styles.title}>Dashboard</h1>
       <div className={styles.grid}>
         <YearsWithMultipleWinnersPanel />
+        <TopStudiosPanel />
       </div>
     </>
   )
