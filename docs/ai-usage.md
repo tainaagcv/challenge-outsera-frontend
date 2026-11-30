@@ -228,3 +228,30 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 
 **Inconsistência apontada pela usuária:** CA-71 e o plano (incremento 1) ainda citavam `vitest-axe`.
 **Correções:** `docs/specs/acceptance-criteria.md` (CA-71 → axe-core) e `docs/specs/implementation-plan.md` (incremento 1 com axe-core e marcado como concluído; teste manual de CORS movido para o incremento 2). Busca por `vitest-axe` no repositório: restam apenas menções históricas neste registro.
+
+## 2026-11-30 — Interação 15 (Claude): incremento 2 — camada de API
+
+**Pedido da usuária:** "Pode seguir para o incremento 2".
+
+**Arquivos criados:**
+- `src/api/config.ts`: URL base, `REQUEST_TIMEOUT_MS = 10_000` (D-16), `MAX_PAGE_SIZE = 100`.
+- `src/api/ApiError.ts`: `ApiError` com `kind` (`http` | `network` | `timeout` | `contract`), `status`, `detail` (só diagnóstico) e `retryable` (rede, timeout, 408, 429, 5xx — D-10).
+- `src/api/schemas.ts`: schemas Zod das respostas (só os campos usados pela interface), dos dois formatos de erro da API e dos parâmetros da lista; tipos via `z.infer`.
+- `src/api/httpClient.ts`: `getJson` com timeout por `AbortController` + `setTimeout`, combinado com o sinal do chamador via `AbortSignal.any`; cancelamento pelo chamador relança o erro original; timeout, rede, HTTP e JSON inválido viram `ApiError`.
+- `src/api/moviesApi.ts`: uma função por endpoint; parâmetros validados antes do envio (CA-62); respostas validadas por schema (CA-60).
+- `src/test/fixtures/api.ts`: fixtures derivadas das respostas reais de 2026-11-30, incluindo os dois formatos de erro.
+- Testes: `src/api/httpClient.test.ts` (formatos de erro, retentabilidade por status, rede, JSON inválido, timeout real com `request.signal` não abortado em 9 999 ms e abortado em 10 000 ms, timer liberado, cancelamento pelo chamador sem `ApiError`) e `src/api/moviesApi.test.ts` (URLs e parâmetros, `winner=false` × ausente, parâmetros inválidos sem requisição, violação de contrato, `winnersByYear` como array e rejeição do formato de objeto do PDF).
+
+**Ajuste no plano:** query keys movidas para o incremento 3, junto do primeiro consumidor.
+
+**Dependência nova:** `zod` (ADR-0004), a instalar pela usuária (registro do npm bloqueado nos ambientes do agente).
+
+**Execução 1 (usuária):** `pnpm add zod`. O teste "cancellation by the caller (CA-64)" falhou: `vi.getTimerCount()` era 2, esperado 0 (`src/api/httpClient.test.ts:188`). Os demais testes, inclusive o de timeout real de 10 s, não foram reportados com falha.
+**Causa:** `vi.getTimerCount()` conta todos os timers falsos, inclusive os que o MSW mantém enquanto o handler está pendente; a asserção media mais do que o timer do `getJson`.
+**Correção:** a verificação passou a acompanhar só o timer de 10 s criado pelo `getJson` (`vi.spyOn` em `setTimeout`/`clearTimeout`) e a exigir que esse timer específico seja limpo, tanto no sucesso quanto no cancelamento.
+
+**Teste manual de CORS (usuária):** `pnpm dev`, `http://localhost:5173`, no console `await fetch('https://challenge.outsera.tech/api/movies/yearsWithMultipleWinners').then(r => r.status)` → CORS liberado para `localhost` (informado pela usuária).
+
+**Verificação do agente (shell local, `node_modules` da usuária):** `tsc -b` acusou `TS2345` em `src/api/moviesApi.test.ts` (corpo `unknown` passado a `HttpResponse.json`); corrigido tipando o corpo com `Parameters<typeof HttpResponse.json>[0]`. Depois: `tsc -b`, `eslint .` e `prettier --check .` → exit 0.
+
+**Execução 2 (usuária, suíte completa; conferida pelo agente em `verify-inc2.log`):** `pnpm lint`, `pnpm typecheck`, `pnpm test:coverage` (39/39 testes em 4 arquivos; 100% de linhas, branches, funções e statements em `src/api` e `src/app`), `pnpm build` e `pnpm test:e2e` (1/1) passaram. O bundle (68,54 kB gzip) não mudou: a camada de API ainda não é importada pela aplicação; o impacto do Zod será medido no incremento 3. Log temporário removido antes do commit.
