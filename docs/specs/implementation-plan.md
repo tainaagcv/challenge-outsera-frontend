@@ -1,0 +1,39 @@
+# Plano de implementação
+
+- **Status:** Aceito em 2026-11-30. Todos os ADRs (0001–0007) estão `Accepted`.
+- **Estado atual:** o repositório contém apenas documentação; ainda não há código de aplicação.
+
+## Definition of Done comum a todo incremento
+
+1. `pnpm lint`, `pnpm typecheck`, `pnpm test:coverage` (≥ 85% de linhas e branches, escopo em NF-32), `pnpm build` e `pnpm test:e2e` passam localmente e no CI (a partir do incremento 1).
+2. Os critérios de aceite citados têm teste automatizado: unitário/componente e, quando o comportamento depende do navegador real, E2E.
+3. Nenhum teste acessa a API real (MSW nos testes unitários; `page.route` com fixtures no E2E).
+4. `docs/ai-usage.md` atualizado com objetivo, decisões, arquivos e comandos realmente executados com seus resultados.
+5. Commits pequenos no padrão Conventional Commits, citando os CA.
+6. Nenhuma dependência fora dos ADRs aceitos.
+
+## Incrementos
+
+| # | Incremento | Critérios | DoD específico / verificações |
+|---|---|---|---|
+| 0 | **Documentação SDD**: specs, ADRs, plano, `ai-usage.md`, README inicial | — | Specs, decisões D-01 a D-16 e ADRs 0001–0007 aceitos |
+| 1 | **Base do projeto**: Vite + React + TS (`strict` + `noUncheckedIndexedAccess`), pnpm com lockfile e `packageManager`, ESLint (com regras de fronteira) + Prettier, Vitest + Testing Library + MSW + vitest-axe, cobertura v8 com `include`/exclusões de NF-32 e limite de 85%, Playwright com `webServer` no preview local, CI (GitHub Actions) com todas as etapas de D-15, `.nvmrc`, `.editorconfig` | CA-73, CA-76 (estrutura) | CI verde com 1 teste unitário e 1 E2E de fumaça (app carrega no preview); `pnpm install --frozen-lockfile` num clone limpo; configuração do Playwright sem caminhos absolutos; **teste manual de CORS a partir de `localhost`** registrado |
+| 2 | **Camada de API**: `httpClient` com **timeout de 10 s (D-16)**, `ApiError`, schemas Zod, funções por endpoint, query keys, fixtures compartilhadas com o E2E | CA-60 a **CA-64** | Testes com fixtures de sucesso, `problem+json`, `ApiErrorResponse`, rede, payload inválido; **timeout comprovado** com handler MSW pendente + fake timers, verificando `request.signal.aborted` em 9 999 ms (`false`) e 10 000 ms (`true`); cancelamento pelo chamador não vira erro nem timeout (CA-64); tamanho do bundle registrado |
+| 3 | **Shell da aplicação**: layout (barra superior + menu lateral), rotas `/`, `/movies`, 404, `QueryClientProvider` (`retry: false`, D-10); componentes `Panel`, `DataTable`, `QueryState` (retentativa manual só para erro recuperável) | CA-01 a CA-04, CA-10 a CA-13 | axe sem violações no shell; E2E de navegação pelo menu |
+| 4a | Painel **anos com múltiplos vencedores** | CA-20, CA-10 a CA-14 | — |
+| 4b | Painel **top 3 estúdios** | CA-21 a CA-23 | Teste unitário de `selectTopStudios` com empate no 3º lugar (D-06) |
+| 4c | Painel **intervalos de produtores** | CA-24, CA-25 | Fixture com múltiplos produtores (D-11) |
+| 4d | Painel **vencedores por ano** | CA-26 a CA-29 | Contagem de requisições = 0 para entrada inválida (D-07); E2E da busca |
+| 5 | **Lista paginada**: tabela, `Pagination`, estado na URL (`parseMovieListParams`), `placeholderData` | CA-40 a CA-43, CA-50 a CA-54 | Teste de respostas fora de ordem; E2E de paginação e reload |
+| 6 | **Filtros**: ano (debounce 300 ms, validação, mantém último resultado aplicado) e vencedor; reset de página atômico | CA-44 a CA-49 | Fake timers (299 ms → 0 requisições; 300 ms → 1); entrada inválida mantém tabela e URL; E2E de filtros combinados na URL |
+| 7 | **Acessibilidade e responsividade** | CA-70 a CA-72 | axe em todos os estados; teclado; E2E sem rolagem horizontal em 768×1280 e 1280×800 |
+| 8 | **README final e publicação** | CA-74, CA-77 | Clone limpo seguindo só o README; repositório público (D-12); baseline de bundle e Lighthouse (NF-50). Deploy opcional |
+| 9 | **Autorrevisão** com checklist de code review; revisão final dos ADRs | Todos | Limitações conhecidas no README (ex.: empate no top 3, D-06) |
+
+## Trabalho futuro já especificado
+
+- **Timeout HTTP real (D-16, CA-63, CA-64):** aceito, implementação no incremento 2. Até lá não há código de aplicação, portanto nenhum teste de timeout existe ainda.
+
+## Dependências
+
+`0 → 1 → 2 → 3 → {4a, 4b, 4c, 4d} → 5 → 6 → 7 → 8 → 9`. Os painéis 4a–4d são independentes entre si.
