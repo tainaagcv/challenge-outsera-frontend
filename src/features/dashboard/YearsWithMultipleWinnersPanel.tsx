@@ -1,9 +1,9 @@
+import { retryHandler } from '../../api/retry'
 import type { YearsWithMultipleWinners } from '../../api/schemas'
 import { DataTable, type Column } from '../../shared/ui/DataTable'
 import { Panel } from '../../shared/ui/Panel'
 import { QueryState } from '../../shared/ui/QueryState'
 import { useYearsWithMultipleWinners } from './dashboardQueries'
-import { retryHandler } from '../../api/retry'
 
 type YearRow = YearsWithMultipleWinners['years'][number]
 

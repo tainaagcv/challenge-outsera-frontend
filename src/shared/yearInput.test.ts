@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseYearInput } from './yearInput'
 
-describe('parseYearInput (D-07)', () => {
+describe('parseYearInput (D-05, D-07)', () => {
   it.each([
     ['1990', 1990],
     [' 2015 ', 2015],

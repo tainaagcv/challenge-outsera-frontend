@@ -1,12 +1,12 @@
 import { useId, useState, type FormEvent } from 'react'
+import { retryHandler } from '../../api/retry'
 import type { Movie } from '../../api/schemas'
 import { DataTable, type Column } from '../../shared/ui/DataTable'
 import { Panel } from '../../shared/ui/Panel'
 import { QueryState } from '../../shared/ui/QueryState'
+import { parseYearInput } from '../../shared/yearInput'
 import { useWinnersByYear } from './dashboardQueries'
-import { retryHandler } from '../../api/retry'
 import styles from './WinnersByYearPanel.module.css'
-import { parseYearInput } from './yearInput'
 
 const TITLE = 'List movie winners by year'
 
