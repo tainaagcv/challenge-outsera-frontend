@@ -35,9 +35,9 @@
 | CA-24 | (RF-04c) Duas tabelas, "Maximum" e "Minimum", com colunas Producer, Interval, Previous Year e Following Year. | Fixture |
 | CA-25 | (RF-04c, D-11) Todas as entradas de `min` e `max` viram linhas; nenhum valor é recalculado no cliente. | Fixture com 2 produtores em `max` |
 | CA-26 | (RF-04d, D-07) Digitar um ano de 4 dígitos e submeter pelo botão ou por Enter faz a requisição `winnersByYear?year=AAAA` e mostra tabela Id, Year, Title com uma linha por filme retornado. | Fixture 1990 com 2 filmes |
-| CA-27 | (RF-04d, D-07) Entrada vazia, não numérica ou fora de 4 dígitos mostra mensagem de validação associada ao campo e **não faz requisição**. | MSW conta requisições = 0 |
+| CA-27 | (RF-04d, D-07) Entrada não numérica ou fora de 4 dígitos mostra mensagem de validação associada ao campo e **não faz requisição**. | MSW conta requisições = 0 |
 | CA-28 | (RF-04d) Ano válido sem vencedores (`[]`) mostra "No winners found for AAAA", distinto de erro. | Fixture `[]` |
-| CA-29 | (RF-04d) Antes da primeira busca, o painel mostra instrução neutra, não estado de erro nem de vazio. | Teste de render inicial |
+| CA-29 | (RF-04d, D-07) Antes da primeira busca, o painel mostra instrução neutra, não estado de erro nem de vazio. Deixar o campo em branco (apagando o texto ou submetendo vazio) reseta a busca: remove resultados e mensagem de validação, volta à instrução neutra e não faz requisição. | Teste de render inicial |
 
 ## Lista de filmes (RF-05)
 

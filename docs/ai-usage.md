@@ -290,3 +290,35 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 **Ajuste:** `readBody` removida por ser redundante e não testável; `readJson` e `readErrorDetail` voltam a usar `response.text()` diretamente, e a correção essencial permanece: só a interpretação do corpo de erro é tolerante, falhas de leitura propagam para `classifyFailure`. Os testes de corpo travado (timeout em 500 e 200; abort do chamador em corpo de erro) continuam cobrindo o comportamento.
 
 **Execução 3 (usuária; conferida pelo agente em `verify-inc3.log`):** lint, typecheck, 62/62 testes em 9 arquivos (cobertura 100% de statements, branches, funções e linhas), build (JS 106,79 kB gzip; CSS 0,94 kB gzip) e E2E 4/4 passaram. Log temporário removido antes do commit.
+
+## 2026-11-30 — Interação 17 (Claude): incremento 4 — painéis do Dashboard
+
+**Pedido da usuária:** seguir para o incremento 4 ("Sim").
+
+**Arquivos criados ou alterados:**
+- `src/features/dashboard/dashboardQueries.ts`: um `useQuery` por endpoint; `useWinnersByYear` só habilitado após submissão válida.
+- `src/features/dashboard/retry.ts`: `retryHandler` (botão "Try again" só para falha recuperável).
+- 4a `YearsWithMultipleWinnersPanel.tsx`; 4b `TopStudiosPanel.tsx` + `selectTopStudios.ts` (D-06); 4c `ProducerIntervalsPanel.tsx` (D-11, mensagem própria para lado vazio); 4d `WinnersByYearPanel.tsx` + `yearInput.ts` (D-07: regex `^[1-9]\d{3}$`, submissão por botão ou Enter, validação com `aria-invalid`/`aria-describedby`, dica neutra antes da primeira busca).
+- `DashboardPage.tsx` + CSS Module (grade 1 coluna; 2×2 a partir de 1024 px — NF-02).
+- `src/shared/ui/QueryState.tsx`: "Please try again." só é acrescentado quando há retentativa (evita pedir nova tentativa sem botão).
+- Nomes das tabelas diferentes dos títulos dos painéis, para não haver duas regiões com o mesmo nome (regra `landmark-unique` do axe).
+- Testes: um arquivo por painel, `selectTopStudios.test.ts`, `yearInput.test.ts`, `DashboardPage.test.tsx` (4 painéis, falha isolada — CA-14, axe); `src/test/apiHandlers.ts` (respostas padrão do Dashboard); `App.test.tsx` passa a registrar esses handlers.
+- E2E: `e2e/api.ts` (`mockDashboardApi` com `page.route` e fixtures), `e2e/dashboard.spec.ts` (4 painéis com dados; busca 1990); `navigation` e `smoke` passam a mockar a API do Dashboard.
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0.
+
+**Execução 1 (usuária; `verify-inc4.log` conferido pelo agente):** lint, typecheck, 104/104 testes em 16 arquivos, build (JS 136,16 kB gzip — +29,4 kB com TanStack Query em uso e Zod; CSS 1,36 kB gzip) e E2E 6/6 passaram. Cobertura: 100% de linhas, statements e funções; 98,73% de branches — o `lcov.info` apontou o `year ?? 0` de `useWinnersByYear`, nunca executado com `null` porque a consulta ficava desabilitada.
+
+**Pedido da usuária:** no "Search by year", deixar o campo em branco deve resetar a busca.
+
+**Alterações:**
+1. `WinnersByYearPanel.tsx`: apagar o texto ou submeter o campo vazio reseta a busca (sem resultados, sem mensagem de validação, volta à dica inicial, sem requisição). Campo vazio deixa de ser entrada inválida.
+2. `dashboardQueries.ts`: `useWinnersByYear` usa `skipToken` do TanStack Query em vez de `enabled` + ano fictício `0`; `movieQueryKeys.winnersByYear` aceita `null`. Remove o branch não exercitado.
+3. Testes: reset ao apagar após uma busca (1 requisição só), reset limpando validação, submissão em branco sem validação nem requisição; `''` saiu da lista de entradas inválidas.
+4. Docs: D-07 (decisão da usuária registrada), CA-27 e CA-29.
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0.
+
+**Execução 2 (usuária; conferida pelo agente em `verify-inc4.log`):** lint, typecheck, 106/106 testes em 16 arquivos (cobertura 100% em statements, branches, funções e linhas), build (JS 136,18 kB gzip) e E2E 6/6 passaram. Log temporário removido.
+
+**Versionamento:** o incremento foi dividido em 5 commits (base compartilhada, 4a, 4b, 4c e 4d). Antes de cada commit intermediário o agente executou `eslint .` e `tsc -b` no shell local com o estado daquele commit; a suíte completa foi executada pela usuária sobre o estado final.

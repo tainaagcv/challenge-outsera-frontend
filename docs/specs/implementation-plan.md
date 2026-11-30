@@ -23,7 +23,7 @@
 | 4a | Painel **anos com múltiplos vencedores** | CA-20, CA-10 a CA-14 | — |
 | 4b | Painel **top 3 estúdios** | CA-21 a CA-23 | Teste unitário de `selectTopStudios` com empate no 3º lugar (D-06) |
 | 4c | Painel **intervalos de produtores** | CA-24, CA-25 | Fixture com múltiplos produtores (D-11) |
-| 4d | Painel **vencedores por ano** | CA-26 a CA-29 | Contagem de requisições = 0 para entrada inválida (D-07); E2E da busca |
+| 4d | Painel **vencedores por ano** | CA-26 a CA-29 | Contagem de requisições = 0 para entrada inválida (D-07); E2E da busca. **Incremento 4 concluído** (106 testes; cobertura 100%; bundle 136,18 kB gzip) |
 | 5 | **Lista paginada**: tabela, `Pagination`, estado na URL (`parseMovieListParams`), `placeholderData` | CA-40 a CA-43, CA-50 a CA-54 | Teste de respostas fora de ordem; E2E de paginação e reload |
 | 6 | **Filtros**: ano (debounce 300 ms, validação, mantém último resultado aplicado) e vencedor; reset de página atômico | CA-44 a CA-49 | Fake timers (299 ms → 0 requisições; 300 ms → 1); entrada inválida mantém tabela e URL; E2E de filtros combinados na URL |
 | 7 | **Acessibilidade e responsividade** | CA-70 a CA-72 | axe em todos os estados; teclado; E2E sem rolagem horizontal em 768×1280 e 1280×800 |
