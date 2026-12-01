@@ -1,7 +1,7 @@
 # Plano de implementação
 
 - **Status:** Aceito em 2026-11-30. Todos os ADRs (0001–0007) estão `Accepted`.
-- **Estado atual:** o repositório contém apenas documentação; ainda não há código de aplicação.
+- **Estado atual:** incrementos 0 a 7 concluídos (API, shell, Dashboard, lista paginada, filtros, acessibilidade e responsividade).
 
 ## Definition of Done comum a todo incremento
 
@@ -26,13 +26,15 @@
 | 4d | Painel **vencedores por ano** | CA-26 a CA-29 | Contagem de requisições = 0 para entrada inválida (D-07); E2E da busca. **Incremento 4 concluído** (106 testes; cobertura 100%; bundle 136,18 kB gzip) |
 | 5 | **Lista paginada**: tabela, `Pagination`, estado na URL (`parseMovieListParams`), `placeholderData` | CA-40 a CA-43, CA-50 a CA-54 | Teste de respostas fora de ordem; E2E de paginação e reload. CA-50: filtros da URL já são lidos e enviados à API; os campos que os exibem entram no incremento 6. **Concluído** (161 testes; cobertura 100%; bundle 137,48 kB gzip) |
 | 6 | **Filtros**: ano (debounce 300 ms, validação, mantém último resultado aplicado) e vencedor; reset de página atômico | CA-44 a CA-49 | Fake timers (299 ms → 0 requisições; 300 ms → 1); entrada inválida mantém tabela e URL; E2E de filtros combinados na URL. **Concluído** (181 testes; cobertura 100%; bundle 138,05 kB gzip) |
-| 7 | **Acessibilidade e responsividade** | CA-70 a CA-72 | axe em todos os estados; teclado; E2E sem rolagem horizontal em 768×1280 e 1280×800. Pendências anotadas na revisão do incremento 5: (a) mensagem própria para página inexistente, diferente de "No movies found." (usado também para filtro sem resultado); (b) ~~mover o aviso "Updating…" para fora do contêiner com `aria-busy`~~ — feito no incremento 6 (`aria-busy` só no `<tbody>`) |
+| 7 | **Acessibilidade e responsividade** | CA-70 a CA-72 | axe em todos os estados; teclado; E2E sem rolagem horizontal em 768×1280 e 1280×800. Pendências anotadas na revisão do incremento 5: (a) ~~mensagem própria para página inexistente~~ — feito ("Page N does not exist."); (b) ~~mover o aviso "Updating…" para fora do contêiner com `aria-busy`~~ — feito no incremento 6 (`aria-busy` só no `<tbody>`) **Concluído** (187 testes; E2E 23; cobertura 100%; bundle 138,14 kB gzip) |
 | 8 | **README final e publicação** | CA-74, CA-77 | Clone limpo seguindo só o README; repositório público (D-12); baseline de bundle e Lighthouse (NF-50). Deploy opcional |
 | 9 | **Autorrevisão** com checklist de code review; revisão final dos ADRs | Todos | Limitações conhecidas no README (ex.: empate no top 3, D-06) |
 
-## Trabalho futuro já especificado
+## Limitações conhecidas (para o README do incremento 9)
 
-- **Timeout HTTP real (D-16, CA-63, CA-64):** aceito, implementação no incremento 2. Até lá não há código de aplicação, portanto nenhum teste de timeout existe ainda.
+- **Timeout HTTP (D-16):** implementado no incremento 2 (CA-63, CA-64); não é mais trabalho futuro.
+- **Erro ao trocar de página:** se a requisição da próxima página falhar, a paginação some (o erro substitui o conteúdo do `QueryState`) e o foco de quem estava num botão da paginação vai para o `<body>`.
+- **Empate no top 3 (D-06):** um estúdio empatado com o 3º lugar pode ficar de fora.
 
 ## Dependências
 

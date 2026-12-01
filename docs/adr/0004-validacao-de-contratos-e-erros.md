@@ -40,4 +40,4 @@
 - (−) Dependência adicional (~13 kB gzip; medir no build do incremento 2).
 - (−) A UI trata um único tipo de erro; detalhes do servidor ficam só no console em desenvolvimento.
 - Evidência do timeout (CA-63, CA-64): o teste mantém uma requisição pendente no MSW, avança o relógio e verifica que o `request.signal` foi de fato abortado aos 10 s, não antes. Injetar um erro chamado `TimeoutError` não comprova o comportamento.
-- **Implementação pendente:** o timeout entra no incremento 2; ainda não há código de aplicação.
+- Implementado no incremento 2 (`src/api/httpClient.ts`), com a evidência acima em `src/api/httpClient.test.ts`.

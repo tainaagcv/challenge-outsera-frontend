@@ -3,7 +3,7 @@
 - **Status:** Aceito em 2026-11-30
 - Cada critério é observável e automatizável. Critérios ligados a uma decisão complementar citam o `D-xx` de `requirements.md`.
 - Evidência padrão: teste de componente (Vitest + Testing Library + MSW) com fixtures próprias; jornadas no navegador real com Playwright (D-14). Nenhum teste depende da API real.
-- **Pendente** = critério aceito cuja implementação ainda não existe (o repositório ainda não tem código de aplicação).
+- Todos os critérios têm implementação; a evidência de cada um está na última coluna.
 
 ## Navegação (RF-01, RF-02)
 
@@ -46,7 +46,7 @@
 | CA-40 | Tabela "List movies" com colunas ID, Year, Title, Winner?; Winner? exibe "Yes"/"No". | Fixture |
 | CA-41 | (D-02, D-03) Sem parâmetros, a lista requisita `page=0&size=15` e a UI indica página 1. | MSW verifica query |
 | CA-42 | Paginação com controles primeira, anterior, números, próxima, última (anexo 2). Clicar na página N requisita `page=N-1` e atualiza `?page=N` na URL. | Teste de componente |
-| CA-43 | (D-17) Primeira/anterior desabilitadas quando a API indica `first`; próxima/última desabilitadas quando indica `last`; o botão da página exibida fica desabilitado e com `aria-current="page"`. Durante o carregamento de outra página, a paginação continua descrevendo a página exibida. | Fixture com `first`/`last`; teste com resposta atrasada |
+| CA-43 | (D-17) Primeira/anterior indisponíveis quando a API indica `first`; próxima/última indisponíveis quando indica `last`; o botão da página exibida fica indisponível com `aria-current="page"`. Indisponível = `aria-disabled="true"`, focável e sem efeito ao ser ativado; depois de ativar um botão que fica indisponível (ex.: número de página, última), o foco permanece nele. Durante o carregamento de outra página, a paginação continua descrevendo a página exibida. | Fixture com `first`/`last`; teste com resposta atrasada |
 | CA-44 | (RF-05a, D-05) Digitar um ano válido aplica o filtro **300 ms** após a última tecla, requisitando `year=AAAA` com `page=0`; antes de 300 ms não há requisição; valores intermediários ("1", "19", "198") não geram requisição. | Fake timers (avançar 299 ms → 0 requisições; 300 ms → 1) + contagem no MSW |
 | CA-45 | (RF-05a) Limpar o ano remove o parâmetro `year` da requisição e da URL. | Teste de componente |
 | CA-46 | (RF-05a, D-05) Ano inválido (não numérico, ≠ 4 dígitos, zero) não gera requisição, mostra mensagem de validação associada ao campo (`aria-describedby`/`aria-invalid`) e **mantém na tabela os resultados do último filtro aplicado**, com a URL inalterada. | MSW conta requisições; tabela e URL comparadas antes/depois |
@@ -55,7 +55,7 @@
 | CA-49 | Mudar qualquer filtro volta para a página 1 numa única atualização (uma única requisição com os valores finais). | Contagem de requisições |
 | CA-50 | Recarregar `/movies?page=3&year=1986&winner=true` restaura filtros e página, e os campos mostram esses valores. | Teste com rota inicial |
 | CA-51 | Parâmetros inválidos na URL (`page=0`, `page=-2`, `page=abc`, `page` acima de 2147483647 — limite de int32 da API —, `year=12`, `winner=maybe`) são normalizados (página 1, filtro removido) e nunca chegam à API. | Teste unitário do parser + MSW |
-| CA-52 | Página além do total mostra estado vazio coerente com opção de voltar à página 1. | Fixture `content: []`, `totalPages: 14`, `number: 99` |
+| CA-52 | Página inexistente — há resultados, mas não na página pedida — mostra mensagem própria ("Page N does not exist.") com opção de voltar à página 1. Consulta sem resultado mostra "No movies found.", sem essa opção, em qualquer página. | Fixture `content: []`, `totalPages: 14`, `number: 99` |
 | CA-53 | Durante a troca de página, os dados anteriores permanecem visíveis com indicação de atualização, e uma resposta antiga nunca substitui a da página atual. | MSW com atrasos diferentes |
 | CA-54 | Voltar/avançar do navegador restaura a página e os filtros anteriores. | Teste com histórico de memória |
 
@@ -75,8 +75,8 @@
 | ID | Critério | Evidência |
 |---|---|---|
 | CA-70 | (RNF-01, NF-01) Em 768×1280 e 1280×800 não há rolagem horizontal da página nas duas views (`document.documentElement.scrollWidth <= clientWidth`). | E2E Playwright (D-14) |
-| CA-71 | (NF-45) axe sem violações nas duas views (estados de sucesso, vazio e erro). | axe-core via `src/test/accessibility.ts` (contraste verificado no navegador real, NF-46) |
-| CA-72 | (NF-43) Menu, campos, select, botões e paginação operáveis só com teclado. | Teste com `userEvent.tab()` + verificação manual |
+| CA-71 | (NF-45) axe sem violações nas duas views (estados de sucesso, vazio e erro). | axe-core via `src/test/accessibility.ts` (jsdom, sem contraste) e injetado no navegador real pelo E2E (`e2e/accessibility.ts`, com contraste — NF-46) |
+| CA-72 | (NF-43) Menu, campos, select, botões e paginação operáveis só com teclado. | E2E `e2e/keyboard.spec.ts` (ordem de foco, Enter/setas, skip link) |
 | CA-73 | (RF-06, D-15, NF-31) O CI executa, nesta ordem e com sucesso: instalação com `--frozen-lockfile`, lint, typecheck, testes com cobertura **≥ 85% de linhas e de branches** (escopo em NF-32), build e E2E. Qualquer etapa com falha reprova o CI. | Execução do CI |
 | CA-74 | (RF-07, NF-20) Seguir só o README num clone limpo é suficiente para rodar, testar e gerar o build. | Execução manual registrada |
 | CA-76 | (D-14) A suíte E2E roda num clone limpo, em qualquer máquina ou no CI, só com `pnpm install` + instalação dos navegadores do Playwright: inicia o preview local do build, intercepta toda chamada a `https://challenge.outsera.tech/api/**` com fixtures e falha se alguma requisição à API não for interceptada. Não há caminhos absolutos na configuração nem nos testes. Cobre ao menos: Dashboard com os 4 painéis, busca por ano, lista com paginação, filtros combinados refletidos na URL e reload preservando o estado. | Execução local e no CI; revisão da configuração |

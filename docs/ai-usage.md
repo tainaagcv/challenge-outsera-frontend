@@ -419,3 +419,56 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 **Execução 2 (usuária; conferida pelo agente em `verify-inc6.log`, removido em seguida):** lint, typecheck, 181/181 testes em 22 arquivos (`MovieFilters.test.tsx` 15/15; cobertura 100% em statements, branches, funções e linhas), build (JS 138,05 kB gzip) e E2E 10/10 passaram.
 
 **Versionamento:** 3 commits — (1) `DataTable` com linha de filtros e `aria-busy` no `<tbody>`; (2) filtros da lista (componentes, hook de debounce, página, testes, `renderApp`, E2E); (3) documentação. `eslint .` e `tsc -b` no shell local antes de cada commit, com os arquivos daquele commit isolados.
+
+## 2026-11-30 — Interação 23 (Claude): incremento 7 — acessibilidade e responsividade
+
+**Decisão da usuária:** verificar acessibilidade no navegador real injetando o `axe-core` já instalado, sem adicionar `@axe-core/playwright`.
+
+**Arquivos criados ou alterados:**
+- `src/features/movies/MoviesPage.tsx`: página além do fim (há filmes, mas não nesta página) mostra "Page N does not exist."; consulta sem resultado continua "No movies found." (pendência (a) do plano).
+- Testes unitários: CA-52 com as duas mensagens; axe nos estados vazio e erro da lista e com todos os painéis do Dashboard em erro ou vazios.
+- `e2e/accessibility.ts`: injeta `axe-core` com `page.addScriptTag` e roda `axe.run(document)` (inclui `color-contrast`); helper de rolagem horizontal da página.
+- `e2e/accessibility.spec.ts`: em 768×1280 e 1280×800, Dashboard (com busca) e lista sem rolagem horizontal da página e sem violações (CA-70, CA-71); estados de validação do Dashboard, painéis em erro, validação do filtro de ano, lista vazia, página inexistente e 404 sem violações.
+- `e2e/keyboard.spec.ts`: skip link leva o foco ao conteúdo; ordem de foco na lista (skip link → menu → região da tabela → filtro de ano → filtro de vencedor → página 2); próxima página por Enter, filtro de vencedor por setas, menu por Enter; busca do Dashboard por teclado (CA-72).
+- `tsconfig.node.json`: `lib` inclui `DOM`, porque os callbacks de `page.evaluate` rodam no navegador.
+- Docs: CA-52, CA-71, CA-72, NF-46, ADR-0006 (axe no navegador real) e plano (pendência (a) feita).
+
+**Achado durante a implementação, levado à usuária:** clicar ou ativar por teclado o número de uma página faz esse botão virar a página atual e ficar `disabled` (D-17); um elemento focado que fica desabilitado perde o foco, que volta ao `<body>`. Quem navega por teclado perde a posição. O teste de teclado usa "Next page" para não depender disso. Nenhuma alteração feita sem decisão da usuária.
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0.
+
+**Decisão da usuária sobre o achado:** usar `aria-disabled="true"` no botão da página atual.
+**Ações:** `Pagination.tsx` troca `disabled` por `aria-disabled` no número da página atual (o clique vira no-op); `Pagination.test.tsx` verifica `aria-disabled`, foco e ausência de chamada; `e2e/keyboard.spec.ts` ativa a página 2 por Enter e verifica que o foco continua no botão; D-17 e CA-43 atualizados. Botões de primeira/anterior/próxima/última continuam com `disabled`.
+
+**Execução 1 (usuária; `verify-inc7.log` conferido pelo agente):** lint, typecheck, 186/186 testes unitários (cobertura 100%) e build passaram; E2E 22/23 — falhou `keyboard.spec.ts` (CA-72): esperava foco em "Page 2" após o filtro de vencedor, mas o foco foi para "Page 1".
+**Causa:** com `aria-disabled`, o botão da página atual (1) passou a ser focável; a ordem de Tab esperada no teste estava desatualizada.
+
+**Decisão da usuária:** estender `aria-disabled` também para primeira/anterior/próxima/última, que tinham o mesmo problema nos extremos (ex.: ativar "Last page" deixava o botão `disabled` e o foco voltava ao `<body>`).
+
+**Ações:**
+1. `Pagination.tsx`: componente interno `PageButton`; todos os botões indisponíveis usam `aria-disabled="true"` com clique sem efeito; nenhum usa `disabled`. CSS de indisponível passa a usar `[aria-disabled='true']`.
+2. `Pagination.test.tsx`: helper `expectUnavailable` (atributo, foco, clique e Enter sem chamada) aplicado a todos os casos de indisponibilidade.
+3. `MoviesPage.test.tsx`: CA-43 verifica `aria-disabled` em próxima/última na última página.
+4. `e2e/keyboard.spec.ts`: ordem de foco inclui primeira, anterior e página 1 (indisponíveis, mas focáveis); "Last page" ativado por Enter leva à página 14, fica indisponível, mantém o foco e um novo Enter não muda a URL.
+5. D-17 e CA-43 atualizados.
+
+**Execução 2 (usuária):** E2E `keyboard.spec.ts` falhou no macOS em `toHaveURL`: `ArrowDown` no `<select>` abre a lista no macOS em vez de trocar a opção (no Linux troca).
+
+## 2026-11-30 — Interação 24 (Claude): revisão do incremento 7 pela usuária
+
+**Pedido da usuária (resumo):** (1) seguir o NF-44 — validação do ano, erro do `QueryState` e validação da busca do Dashboard usavam `role="alert"` (assertivo); trocar para polite e ajustar os testes; (2) no `keyboard.spec`, trocar `ArrowDown` por `n` (seleciona "No" no Linux e no macOS); (3) atualizar documentação desatualizada (D-16 ainda pendente; plano dizendo que só havia documentação; "Trabalho futuro" falando do timeout); (4) "Go to the first page" só quando a página não existe — variável `missingPage` (número ou `null`) usada na mensagem e no botão, e teste do filtro sem resultado na página 3; (5) `totalElements` opcional no `mockMoviesListApi`, usado no teste "without results" do `accessibility.spec`; (6) anotar no plano, como limitação conhecida para o README, que um erro na próxima página faz a paginação sumir e o foco ir para o `<body>`. Rodar tudo, registrar e perguntar antes se algo conflitar com a spec.
+
+**Análise de conflito com a spec:** nenhum. O item (1) alinha o código ao NF-44. O item (4) refina o CA-52: "página além do total" passa a significar página inexistente com resultados; consulta sem resultado não oferece o botão em nenhuma página.
+
+**Ações:**
+1. `role="alert"` → `role="status"` em `QueryState` (erro), `YearFilter` e `WinnersByYearPanel` (validação). As mensagens de validação ficam numa região polite sempre presente (vazia quando não há erro), para o texto mudar dentro de uma região já existente. Testes passam a localizar as mensagens por texto e verificam `role="status"` onde relevante; contagem de painéis em erro usa os botões "Try again".
+2. `e2e/keyboard.spec.ts`: `ArrowDown` → `n`; espera `/movies?winner=false`.
+3. Docs: D-16 implementado; nota de "Pendente" removida dos critérios; `api-contracts.md` e ADR-0004 sem "implementação pendente"; plano com estado atual e seção "Limitações conhecidas" (timeout implementado; erro na próxima página; empate no top 3).
+4. `MoviesPage.tsx`: `missingPage` (número ou `null`) controla a mensagem e o botão; teste novo: filtro sem resultado na página 3 mostra "No movies found." sem o botão. CA-52 atualizado.
+5. `e2e/api.ts`: `mockMoviesListApi(page, { totalElements })`; `accessibility.spec.ts` usa a opção.
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0.
+
+**Execução 3 (usuária; conferida pelo agente em `verify-inc7.log`, removido em seguida):** lint, typecheck, 187/187 testes em 22 arquivos (cobertura 100% em statements, branches, funções e linhas), build (JS 138,14 kB gzip) e E2E 23/23 passaram — inclusive axe sem violações e sem rolagem horizontal em 768×1280 e 1280×800, e o teste de teclado.
+
+**Versionamento:** 5 commits — (1) regiões polite; (2) paginação com `aria-disabled`; (3) mensagem de página inexistente; (4) E2E de acessibilidade, tamanhos de tela e teclado; (5) documentação. `eslint .` e `tsc -b` no shell local antes de cada commit, com os arquivos daquele commit isolados.

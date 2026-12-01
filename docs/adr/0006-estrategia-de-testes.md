@@ -31,6 +31,7 @@ O PDF pede "testes unitários de todas as funcionalidades". A API é externa e m
 - `webServer` executa o build e o preview local (`pnpm build && pnpm preview --port 4173 --strictPort`); `baseURL` = `http://localhost:4173`.
 - Toda chamada a `https://challenge.outsera.tech/api/**` é interceptada com `page.route` e respondida com as fixtures; requisição à API sem handler correspondente falha o teste. Nenhuma dependência de rede externa.
 - Testes de fumaça: Dashboard com os 4 painéis, busca por ano, lista com paginação, filtros combinados na URL, reload preservando o estado e ausência de rolagem horizontal em 768×1280 e 1280×800 (CA-70).
+- Acessibilidade no navegador real: o `axe-core` (já usado nos testes unitários) é injetado na página com `page.addScriptTag`, sem dependência nova; cobre o contraste, que o jsdom não calcula (NF-46). Teclado: ordem de foco e ativação por Enter/setas.
 - Chromium no CI; Firefox e WebKit podem rodar localmente.
 
 **Cobertura (D-15, NF-32)**

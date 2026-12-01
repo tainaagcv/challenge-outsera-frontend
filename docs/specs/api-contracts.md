@@ -95,7 +95,7 @@ A API usa **dois formatos**:
 | Enviar `year` apenas se for inteiro de 4 dígitos. | 400 em valores não numéricos. |
 | Enviar `winner` apenas como `true`/`false`; omitir para "todos". | Evitar coerções do servidor. |
 | Validar toda resposta com schema na fronteira (Zod). | DV-01 prova que o documento não é confiável; dados externos chegam como `unknown`. |
-| Timeout de **10 s** por requisição, com abort real da chamada; distinto de cancelamento por navegação/desmontagem (D-16). **Implementação pendente** (incremento 2). | Sem timeout, uma requisição pendurada mantém a UI em loading indefinidamente. |
+| Timeout de **10 s** por requisição, com abort real da chamada; distinto de cancelamento por navegação/desmontagem (D-16). Implementado no incremento 2 (`src/api/httpClient.ts`). | Sem timeout, uma requisição pendurada mantém a UI em loading indefinidamente. |
 
 ## 7. Riscos
 
