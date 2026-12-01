@@ -102,3 +102,5 @@ Decisões que não constam no PDF. Todas decididas pela usuária; status **Aceit
 ## 8. Fora de escopo
 
 SEO, metadados Open Graph, autenticação, i18n, modo escuro, ordenação de colunas, busca textual por título, detalhe de filme (`/api/movies/{id}`), PWA/offline.
+
+Exceção pontual de SEO (usuária, 2026-11-30): `public/robots.txt` liberando tudo e uma meta description no `index.html`, por serem achados do Lighthouse de custo mínimo (ver `docs/quality/performance-baseline.md`). Open Graph, sitemap e demais itens de SEO continuam fora de escopo.

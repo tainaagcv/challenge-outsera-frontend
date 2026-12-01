@@ -58,7 +58,7 @@ Decididas pela usuária depois desta medição:
 | CLS do Dashboard | Painéis mostram um esqueleto de tabela (`TableSkeleton`, mesma estrutura e estilos do `DataTable`, oculto da árvore de acessibilidade) enquanto carregam; "Loading…" continua anunciado. Meta NF-52: CLS < 0,1. | E2E `e2e/layout-stability.spec.ts` (API com atraso de 400 ms, 412 px e 1280 px) e nova medição Lighthouse do Dashboard |
 | `favicon.ico` 404 | `public/favicon.svg` e `<link rel="icon">` no `index.html`. | E2E em `e2e/smoke.spec.ts`: nenhuma mensagem de erro no console |
 
-`robots.txt` e meta description não foram alterados (SEO não é requisito).
+`robots.txt` e meta description não foram alterados nesta etapa (SEO não é requisito); veja "Correções de SEO" abaixo.
 
 Depois, a usuária pediu também `React.lazy` na `/movies`, para o item "Reduza o JavaScript não usado" (economia estimada de 76–79 KiB).
 
@@ -97,3 +97,17 @@ Accessibility continuou 100 e SEO 82 em todas as combinações.
 ## Relatórios brutos
 
 Os JSON completos do Lighthouse ficaram fora do repositório (`lighthouse-reports/`, no `.gitignore`); este documento resume os números extraídos deles.
+
+## Correções de SEO
+
+SEO continua fora de escopo. Por decisão da usuária, só dois achados do Lighthouse foram corrigidos, por serem rápidos e sem efeito no restante da aplicação:
+
+| Achado | Correção |
+|---|---|
+| `robots.txt` inválido (o preview devolvia o `index.html` por causa do fallback de rotas) | `public/robots.txt` liberando tudo (`User-agent: *` / `Allow: /`) |
+| Sem meta description | `<meta name="description">` no `index.html`, em inglês, com uma frase sobre o app |
+
+Open Graph, sitemap, canonical e demais itens de SEO não foram adicionados. Verificação automática: E2E em `e2e/smoke.spec.ts` (`robots.txt` como texto e meta description presente).
+
+Resultado do Lighthouse depois dessas correções: **SEO 100** (82 antes), informado pela usuária. Os relatórios JSON desta medição não foram salvos em `lighthouse-reports/`, então as demais métricas não foram registradas aqui; os números da seção "Medição depois das correções" continuam sendo os de referência.
+

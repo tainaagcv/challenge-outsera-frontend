@@ -598,3 +598,21 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 **Pedido da usuária:** fazer o commit das alterações.
 **Versionamento:** 3 commits — (1) error boundaries de rota e registro de erros; (2) diagnóstico de layout shifts no E2E; (3) documentação. `eslint .` e `tsc -b` no shell local antes de cada commit.
 **Pendente:** a suíte completa (lint, typecheck, testes com cobertura, build e E2E) ainda não rodou com os ajustes desta interação (`componentStack`, registro único, layout injetável); a execução da usuária mais recente (Interação 30) é anterior a eles.
+
+## 2026-11-30 — Interação 32 (Claude): dois achados de SEO
+
+**Pedido da usuária:** SEO está fora de escopo, mas corrigir os dois achados rápidos do Lighthouse — `robots.txt` inválido (o preview devolve o `index.html` por causa do fallback) e falta de meta description —, sem adicionar mais nada de SEO; anotar no baseline o que foi corrigido e por quê, rodar o Lighthouse de novo e registrar.
+
+**Ações:**
+1. `public/robots.txt`: `User-agent: *` / `Allow: /`.
+2. `index.html`: `<meta name="description">` em inglês, com uma frase sobre o app.
+3. `e2e/smoke.spec.ts`: `/robots.txt` responde 200, como `text/plain`, com esse conteúdo; a meta description existe.
+4. Docs: seção "Correções de SEO" em `docs/quality/performance-baseline.md`; exceção registrada no "Fora de escopo" de `docs/specs/requirements.md` (Open Graph, sitemap e demais itens continuam fora).
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0.
+
+**Execução da usuária (pasta do projeto, commit-base `97fb425` + estas alterações; `verify-seo.log` conferido pelo agente, removido em seguida):** lint, typecheck, 205/205 testes em 25 arquivos (cobertura 100%), build (`index-BhlJOfQ6.js`, 138,71 kB gzip) e E2E 27/27 passaram. Esta execução também cobre os ajustes da Interação 31 (`componentStack`, registro único, layout injetável), que estavam pendentes.
+
+**Lighthouse (usuária):** SEO 100, informado pela usuária. Os relatórios `*-seo.json` não foram salvos na pasta, então o agente não conferiu o build medido nem registrou as outras métricas.
+
+**Pedido da usuária:** fazer o commit.
