@@ -3,7 +3,7 @@ import type { Movie } from '../../api/schemas'
 import { DataTable, type Column } from '../../shared/ui/DataTable'
 import { Pagination } from '../../shared/ui/Pagination'
 import { QueryState } from '../../shared/ui/QueryState'
-import { toApiParams, type MovieListParams } from './movieListParams'
+import { PAGE_SIZE, toApiParams, type MovieListParams } from './movieListParams'
 import styles from './MoviesPage.module.css'
 import { useMoviesPage } from './moviesQueries'
 import { useMovieListParams } from './useMovieListParams'
@@ -89,9 +89,12 @@ export function MoviesPage() {
         rows={data?.content ?? []}
         getRowKey={(movie) => movie.id}
         busy={query.isPlaceholderData}
+        // Primeiro carregamento e troca de filtro: esqueleto no lugar das linhas (D-19).
+        loadingRows={query.isPending ? PAGE_SIZE : undefined}
       />
       <QueryState
         status={query.status}
+        placeholder={null}
         isEmpty={isEmpty}
         emptyMessage={
           missingPage === null

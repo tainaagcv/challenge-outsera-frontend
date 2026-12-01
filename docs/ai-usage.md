@@ -616,3 +616,23 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 **Lighthouse (usuária):** SEO 100, informado pela usuária. Os relatórios `*-seo.json` não foram salvos na pasta, então o agente não conferiu o build medido nem registrou as outras métricas.
 
 **Pedido da usuária:** fazer o commit.
+
+## 2026-11-30 — Interação 33 (Claude): esqueleto na troca de filtro da lista
+
+**Pedido da usuária (resumo):** ao trocar um filtro, a tabela deve mostrar esqueleto no lugar das linhas enquanto o novo resultado carrega; na troca de página continua como antes (linhas anteriores com "Updating…", CA-53). Como: `useMoviesPage` mantém os dados anteriores só quando ano e vencedor são os mesmos; `DataTable` ganha uma prop opcional (`loadingRows`) que desenha linhas de esqueleto no `<tbody>`, com a barra do `TableSkeleton` e ocultas do leitor de tela, sem mexer em cabeçalho e filtros; `MoviesPage` usa 15 linhas quando carrega sem dados (troca de filtro e primeiro carregamento), com "Loading…" anunciado e oculto visualmente.
+
+**Análise de conflito com a spec:** nenhum. CA-53 trata só da troca de página; a troca de filtro passa a ter comportamento próprio (D-19, CA-55). O CA-46 (entrada inválida mantém os resultados) não muda, porque entrada inválida não dispara consulta.
+
+**Ações:**
+1. `src/features/movies/moviesQueries.ts`: `haveSameFilters`; `placeholderData` devolve os dados anteriores só se a consulta anterior (`queryKey[2]`) tinha o mesmo ano e vencedor.
+2. `src/shared/ui/DataTable.tsx`: `loadingRows` desenha linhas `aria-hidden` com a barra de `TableSkeleton.module.css`.
+3. `src/shared/ui/QueryState.tsx`: `placeholder={null}` anuncia só o "Loading…" (oculto), para o esqueleto ficar dentro da tabela.
+4. `src/features/movies/MoviesPage.tsx`: `loadingRows={PAGE_SIZE}` enquanto `isPending`; `placeholder={null}` no `QueryState`.
+5. Testes: `moviesQueries.test.ts`; `DataTable.test.tsx` (linhas de esqueleto ocultas, cabeçalho e filtro intactos, axe); `QueryState.test.tsx` (`placeholder={null}`); `MoviesPage.test.tsx` (15 linhas de esqueleto no primeiro carregamento; troca de filtro mostra esqueleto, sem "Updating…" nem as linhas anteriores).
+6. Docs: D-19 e CA-55.
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0.
+
+**Execução da usuária (pasta do projeto, commit-base `8906bec` + estas alterações; `verify-d19.log` conferido pelo agente, removido em seguida):** lint, typecheck, 214/214 testes em 26 arquivos (cobertura 100%), build (`index-Bbrf_Uok.js`, 138,82 kB gzip) e E2E passaram.
+
+**Versionamento:** 2 commits — (1) `DataTable`/`QueryState` (esqueleto nas linhas e `placeholder={null}`); (2) lista com esqueleto na troca de filtro + documentação.

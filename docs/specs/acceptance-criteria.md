@@ -59,6 +59,7 @@
 | CA-52 | Página inexistente — há resultados, mas não na página pedida — mostra mensagem própria ("Page N does not exist.") com opção de voltar à página 1. Consulta sem resultado mostra "No movies found.", sem essa opção, em qualquer página. | Fixture `content: []`, `totalPages: 14`, `number: 99` |
 | CA-53 | Durante a troca de página, os dados anteriores permanecem visíveis com indicação de atualização, e uma resposta antiga nunca substitui a da página atual. | MSW com atrasos diferentes |
 | CA-54 | Voltar/avançar do navegador restaura a página e os filtros anteriores. | Teste com histórico de memória |
+| CA-55 | (D-19) Ao mudar um filtro, as linhas anteriores somem e a tabela mostra 15 linhas de esqueleto (`aria-hidden`), sem "Updating…", com "Loading…" anunciado e cabeçalho e filtros visíveis, até o novo resultado chegar; no primeiro carregamento, o mesmo esqueleto. A troca de página continua como em CA-53. | `MoviesPage.test.tsx` (respostas retidas), `moviesQueries.test.ts`, `DataTable.test.tsx` |
 
 ## Fronteira da API (RF-03)
 
@@ -95,7 +96,7 @@
 | RF-04b | CA-21 a CA-23 |
 | RF-04c | CA-24, CA-25 |
 | RF-04d | CA-26 a CA-29 |
-| RF-05 | CA-40 a CA-43, CA-50 a CA-54 |
+| RF-05 | CA-40 a CA-43, CA-50 a CA-55 |
 | RF-05a | CA-44 a CA-46, CA-48, CA-49 |
 | RF-05b | CA-47 a CA-49 |
 | RF-06 | Todos com evidência automatizada; CA-73, CA-76 |

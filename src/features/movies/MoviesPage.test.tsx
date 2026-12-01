@@ -288,4 +288,62 @@ describe('MoviesPage', () => {
       await expectNoAccessibilityViolations(container)
     },
   )
+
+  it('shows 15 hidden skeleton rows on the first load, announcing loading (D-19)', async () => {
+    let release: () => void = () => {}
+    server.use(
+      http.get(apiUrl(''), async () => {
+        await new Promise<void>((resolve) => (release = resolve))
+        return HttpResponse.json(buildMoviesPage({ page: 0, size: 15 }))
+      }),
+    )
+    const { container } = renderApp('/movies')
+
+    const status = await screen.findByText('Loading…')
+    expect(status).toHaveAttribute('role', 'status')
+    expect(status).toHaveClass('visually-hidden')
+    const skeleton = container.querySelectorAll('tbody tr[aria-hidden="true"]')
+    expect(skeleton).toHaveLength(15)
+    expect(
+      screen.getByRole('textbox', { name: 'Filter by year' }),
+    ).toBeInTheDocument()
+
+    release()
+    await screen.findByRole('table', { name: 'Movies, page 1 of 14' })
+    expect(
+      container.querySelectorAll('tbody tr[aria-hidden="true"]'),
+    ).toHaveLength(0)
+  })
+
+  it('shows the skeleton, not the previous rows, when a filter changes (D-19)', async () => {
+    let releaseFiltered: () => void = () => {}
+    server.use(
+      http.get(apiUrl(''), async ({ request }) => {
+        const search = new URL(request.url).searchParams
+        if (search.get('winner') === 'true') {
+          await new Promise<void>((resolve) => (releaseFiltered = resolve))
+        }
+        return HttpResponse.json(
+          buildMoviesPage({ page: Number(search.get('page')), size: 15 }),
+        )
+      }),
+    )
+    const { container, user } = renderApp('/movies?page=2')
+    await screen.findByRole('table', { name: 'Movies, page 2 of 14' })
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Filter by winner' }),
+      'Yes',
+    )
+
+    expect(await screen.findByText('Loading…')).toBeInTheDocument()
+    expect(screen.queryByText('Updating…')).not.toBeInTheDocument()
+    expect(
+      container.querySelectorAll('tbody tr[aria-hidden="true"]'),
+    ).toHaveLength(15)
+    expect(screen.queryByText('Movie 16')).not.toBeInTheDocument()
+
+    releaseFiltered()
+    await screen.findByRole('table', { name: 'Movies, page 1 of 14' })
+  })
 })
