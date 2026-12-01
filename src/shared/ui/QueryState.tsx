@@ -10,6 +10,11 @@ interface QueryStateProps {
   errorMessage: string
   /** Só é passado para falhas recuperáveis (D-10); sem ele, não há botão. */
   onRetry?: () => void
+  /**
+   * Conteúdo visual exibido durante o carregamento (ex.: `TableSkeleton`), para
+   * reservar o espaço do resultado (NF-52). O texto "Loading…" continua anunciado.
+   */
+  placeholder?: ReactNode
   children: ReactNode
 }
 
@@ -20,9 +25,20 @@ export function QueryState({
   emptyMessage,
   errorMessage,
   onRetry,
+  placeholder,
   children,
 }: QueryStateProps) {
   if (status === 'pending') {
+    if (placeholder) {
+      return (
+        <>
+          <p role="status" className="visually-hidden">
+            Loading…
+          </p>
+          {placeholder}
+        </>
+      )
+    }
     return (
       <p role="status" className={styles.message}>
         Loading…

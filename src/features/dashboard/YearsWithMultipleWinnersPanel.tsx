@@ -3,6 +3,7 @@ import type { YearsWithMultipleWinners } from '../../api/schemas'
 import { DataTable, type Column } from '../../shared/ui/DataTable'
 import { Panel } from '../../shared/ui/Panel'
 import { QueryState } from '../../shared/ui/QueryState'
+import { TableSkeleton } from '../../shared/ui/TableSkeleton'
 import { useYearsWithMultipleWinners } from './dashboardQueries'
 
 type YearRow = YearsWithMultipleWinners['years'][number]
@@ -25,6 +26,12 @@ export function YearsWithMultipleWinnersPanel() {
         emptyMessage="No years with multiple winners found."
         errorMessage="Unable to load years with multiple winners."
         onRetry={retryHandler(query)}
+        placeholder={
+          <TableSkeleton
+            headers={columns.map((column) => column.header)}
+            rows={3}
+          />
+        }
       >
         <DataTable
           caption="Years with multiple winners"

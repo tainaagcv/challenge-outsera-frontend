@@ -1,0 +1,6 @@
+.bar {
+  display: inline-block;
+  width: 60%;
+  border-radius: var(--radius);
+  background: var(--color-table-header);
+}

@@ -3,6 +3,7 @@ import type { StudiosWithWinCount } from '../../api/schemas'
 import { DataTable, type Column } from '../../shared/ui/DataTable'
 import { Panel } from '../../shared/ui/Panel'
 import { QueryState } from '../../shared/ui/QueryState'
+import { TableSkeleton } from '../../shared/ui/TableSkeleton'
 import { useStudiosWithWinCount } from './dashboardQueries'
 import { selectTopStudios } from './selectTopStudios'
 
@@ -27,6 +28,12 @@ export function TopStudiosPanel() {
         emptyMessage="No studios found."
         errorMessage="Unable to load studios."
         onRetry={retryHandler(query)}
+        placeholder={
+          <TableSkeleton
+            headers={columns.map((column) => column.header)}
+            rows={3}
+          />
+        }
       >
         <DataTable
           caption="Studios with most wins"

@@ -3,6 +3,7 @@ import type { ProducerInterval } from '../../api/schemas'
 import { DataTable, type Column } from '../../shared/ui/DataTable'
 import { Panel } from '../../shared/ui/Panel'
 import { QueryState } from '../../shared/ui/QueryState'
+import { TableSkeleton } from '../../shared/ui/TableSkeleton'
 import { useProducerIntervals } from './dashboardQueries'
 import styles from './ProducerIntervalsPanel.module.css'
 
@@ -12,6 +13,8 @@ const columns: Column<ProducerInterval>[] = [
   { header: 'Previous Year', cell: (row) => row.previousWin },
   { header: 'Following Year', cell: (row) => row.followingWin },
 ]
+
+const headers = columns.map((column) => column.header)
 
 const rowKey = (row: ProducerInterval) =>
   `${row.producer}-${row.previousWin}-${row.followingWin}`
@@ -51,6 +54,12 @@ export function ProducerIntervalsPanel() {
         emptyMessage="No producer intervals found."
         errorMessage="Unable to load producer intervals."
         onRetry={retryHandler(query)}
+        placeholder={
+          <div className={styles.tables}>
+            <TableSkeleton caption="Maximum" headers={headers} rows={1} />
+            <TableSkeleton caption="Minimum" headers={headers} rows={1} />
+          </div>
+        }
       >
         <div className={styles.tables}>
           <IntervalTable caption="Maximum" rows={data?.max ?? []} />

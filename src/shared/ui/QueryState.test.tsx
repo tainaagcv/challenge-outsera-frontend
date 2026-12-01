@@ -68,4 +68,21 @@ describe('QueryState', () => {
 
     expect(screen.getByText('content')).toBeInTheDocument()
   })
+
+  it('shows a placeholder while pending and still announces loading (NF-52)', () => {
+    render(
+      <QueryState
+        status="pending"
+        placeholder={<div data-testid="placeholder" />}
+        {...messages}
+      >
+        content
+      </QueryState>,
+    )
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading…')
+    expect(screen.getByRole('status')).toHaveClass('visually-hidden')
+    expect(screen.getByTestId('placeholder')).toBeInTheDocument()
+    expect(screen.queryByText('content')).not.toBeInTheDocument()
+  })
 })
