@@ -375,3 +375,47 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 **Execução 2 (usuária; conferida pelo agente em `verify-inc5.log`, removido em seguida):** lint, typecheck, 161/161 testes em 20 arquivos (cobertura 100% em statements, branches, funções e linhas), build (JS 137,48 kB gzip) e E2E 9/9 passaram.
 
 **Versionamento:** 5 commits — (1) move do `yearInput` + ordem dos imports nos painéis; (2) parser da lista com limite de página; (3) componente de paginação; (4) página da lista, hook de URL, query, fixtures e E2E; (5) documentação + `.gitignore`. Antes de cada commit intermediário, `eslint .` e `tsc -b` no shell local com os arquivos daquele commit isolados; a suíte completa rodou sobre o estado final.
+
+## 2026-11-30 — Interação 21 (Claude): incremento 6 — filtros
+
+**Pedido da usuária:** seguir para o incremento 6 ("sim").
+
+**Arquivos criados ou alterados:**
+- `src/shared/useDebouncedValue.ts` (+ teste com fake timers: nada em 299 ms, valor em 300 ms; valores intermediários ignorados).
+- `src/features/movies/YearFilter.tsx`: rascunho local; aplica o ano 300 ms após a última tecla (D-05); campo vazio remove o filtro; entrada inválida não aplica nada (a URL e a lista continuam com o último filtro) e mostra "Enter a 4-digit year." quando a digitação para, com `aria-invalid`/`aria-describedby`. O campo acompanha mudanças externas da URL (voltar/avançar) por ajuste de estado durante a renderização; a aplicação usa `useEffectEvent` para ler os parâmetros mais recentes.
+- `src/features/movies/WinnerFilter.tsx`: select "Yes/No" (todos), "Yes", "No", aplicado na hora; todos omite `winner` (D-04).
+- `src/features/movies/MoviesPage.tsx`: filtros no cabeçalho das colunas Year e Winner? (anexo 2); mudança de filtro grava filtros + página 1 numa única navegação (CA-49); a tabela passa a ficar sempre visível, com carregamento, vazio, erro e paginação abaixo dela, para que os filtros continuem disponíveis com lista vazia.
+- `src/shared/ui/DataTable.tsx`: `Column.filter` opcional, exibido no cabeçalho abaixo do título.
+- Testes: `MovieFilters.test.tsx` (CA-44 a CA-50, CA-54 nos campos, filtros disponíveis com lista vazia, mesmo valor não reinicia a página); `MoviesPage.test.tsx` ajustado aos cabeçalhos com filtro.
+- E2E: filtro por ano e vencedor em `e2e/movies.spec.ts` (requisição com `page=0`, URL, reload mantendo os campos).
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0. Primeira tentativa do `YearFilter` acusou `react-hooks/set-state-in-effect` (validação guardada em estado e definida dentro do efeito); corrigido derivando a mensagem do rascunho já estabilizado pelo debounce.
+
+**Verificações:** substituídas pela revisão da Interação 22 antes de qualquer execução completa.
+
+## 2026-11-30 — Interação 22 (Claude): revisão do incremento 6 pela usuária
+
+**Pedido da usuária (resumo):** antes do commit, (1) mover `useDebouncedValue` (e o teste) para `features/movies`, porque é um hook e só a lista o usa, e o ADR-0002 reserva `shared/` para funções puras usadas pelas duas features; (2) tirar os filtros de dentro do `<th>` — o leitor de tela lia "Winner? Filter by winner Yes/No Yes No" como nome do cabeçalho em cada célula e o teste precisou de `firstChild` —, colocando-os numa segunda linha do `<thead>`, com um `<td>` por coluna, só quando houver filtro, mantendo o visual do anexo, e voltar o teste a `textContent`; (3) restringir o `aria-busy` à tabela ou ao `<tbody>`, com "Updating…" fora dele, porque envolvia filtros e a validação do ano; (4) provar o CA-44 no teste de componente com fake timers (299 ms nenhuma requisição, 300 ms uma), com userEvent avançando o relógio e sem `pause`, ajustando o `renderApp` se preciso. Rodar todas as verificações, registrar e perguntar antes se algo conflitar com a spec.
+
+**Análise de conflito com a spec:** nenhum. O item (3) antecipa a pendência (b) anotada para o incremento 7, que foi marcada como feita no plano.
+
+**Ações:**
+1. `src/shared/useDebouncedValue.ts` e o teste movidos para `src/features/movies/` (ainda não versionados; `mv`), import do `YearFilter` atualizado.
+2. `src/shared/ui/DataTable.tsx`: filtros numa segunda linha do `<thead>` (`<td>` por coluna, vazio onde não há filtro), renderizada só se alguma coluna tiver `filter`; `<th>` contém só o título. CSS: a linha de filtros usa o fundo do cabeçalho e as bordas entre as duas linhas foram removidas, para manter o visual do anexo (classe na tabela em vez de `:has`). Nova prop `busy` → `aria-busy` só no `<tbody>`.
+3. `src/features/movies/MoviesPage.tsx`: sem contêiner com `aria-busy`; "Updating…" (`role="status"`) fica acima da tabela; `busy={isPlaceholderData}` no `DataTable`.
+4. `src/test/renderApp.tsx`: aceita opções do userEvent (ex.: `advanceTimers`).
+5. `MovieFilters.test.tsx` reescrito com fake timers (`setTimeout`/`clearTimeout`), `userEvent` com `advanceTimers: vi.advanceTimersByTime` e helpers `advance`/`settle` dentro de `act`; CA-44 provado no componente (299 ms → nenhuma requisição nova; 300 ms → exatamente uma, com `page=0`); teste de digitação pausada sem requisições intermediárias; nenhum `pause` restante.
+6. Testes ajustados: `MoviesPage.test.tsx` volta a `textContent` nos cabeçalhos e lê linhas só do `<tbody>`; `DataTable.test.tsx` ganha testes da linha de filtros, da ausência dela e do `aria-busy` só no `<tbody>`; E2E de paginação lê a primeira linha do `<tbody>`.
+7. Plano: pendência (b) do incremento 7 marcada como feita.
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0.
+
+**Execução 1 (usuária; `verify-inc6.log` conferido pelo agente):** a usuária informou que os testes passaram, mas o log mostrou **12 de 15 testes de `MovieFilters.test.tsx` falhando por timeout (5 s)** — todos os que usam ações do `userEvent`; os 3 que só renderizam e avançam o relógio passaram. Demais arquivos de teste passaram.
+
+**Causa (confirmada no código instalado):** após cada ação, o `asyncWrapper` do `@testing-library/react` (`dist/pure.js`) espera um `setTimeout(0)` e só avança o relógio se `jestFakeTimersAreEnabled()`, que exige um `jest` global. Com os fake timers do Vitest esse `setTimeout(0)` nunca dispara. Os fake timers do Vitest marcam `setTimeout.clock`, que é a outra condição da checagem.
+
+**Correção:** em `MovieFilters.test.tsx`, `vi.stubGlobal('jest', { advanceTimersByTime })` no `beforeEach` (desfeito com `vi.unstubAllGlobals()` no `afterEach`), restrito a esse arquivo.
+
+**Execução 2 (usuária; conferida pelo agente em `verify-inc6.log`, removido em seguida):** lint, typecheck, 181/181 testes em 22 arquivos (`MovieFilters.test.tsx` 15/15; cobertura 100% em statements, branches, funções e linhas), build (JS 138,05 kB gzip) e E2E 10/10 passaram.
+
+**Versionamento:** 3 commits — (1) `DataTable` com linha de filtros e `aria-busy` no `<tbody>`; (2) filtros da lista (componentes, hook de debounce, página, testes, `renderApp`, E2E); (3) documentação. `eslint .` e `tsc -b` no shell local antes de cada commit, com os arquivos daquele commit isolados.
