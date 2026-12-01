@@ -472,3 +472,16 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 **Execução 3 (usuária; conferida pelo agente em `verify-inc7.log`, removido em seguida):** lint, typecheck, 187/187 testes em 22 arquivos (cobertura 100% em statements, branches, funções e linhas), build (JS 138,14 kB gzip) e E2E 23/23 passaram — inclusive axe sem violações e sem rolagem horizontal em 768×1280 e 1280×800, e o teste de teclado.
 
 **Versionamento:** 5 commits — (1) regiões polite; (2) paginação com `aria-disabled`; (3) mensagem de página inexistente; (4) E2E de acessibilidade, tamanhos de tela e teclado; (5) documentação. `eslint .` e `tsc -b` no shell local antes de cada commit, com os arquivos daquele commit isolados.
+
+## 2026-11-30 — Interação 25 (Claude): incremento 8 — README e publicação
+
+**Pedido da usuária:** seguir para o incremento 8 e manter a entrega só no repositório, sem deploy do site.
+
+**Ações:**
+1. `README.md` reescrito: funcionalidades, stack, pré-requisitos (Node ≥ 22.12, pnpm pela versão de `packageManager`, Corepack), como rodar, build e observação sobre fallback de rotas, tabela de comandos de verificação, instalação do Chromium do Playwright, CI, estrutura de pastas e fronteiras, links para specs/ADRs, resumo do uso de IA e limitações conhecidas (empate no top 3, erro ao trocar de página, dependência da API externa).
+2. D-12 e plano: registrado que não haverá deploy, por decisão da usuária.
+3. `.gitignore`: `lighthouse-reports/` (relatórios brutos ficam fora do repositório; só o resumo é versionado).
+
+**Verificação do agente (shell local):** `prettier --check .` → exit 0.
+
+**Pendente:** verificação do CA-74 (clone limpo seguindo só o README) e baseline de bundle e Lighthouse (NF-50), executados pela usuária.
