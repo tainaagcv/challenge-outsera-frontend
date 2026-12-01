@@ -25,3 +25,19 @@ test('loads without browser console errors (favicon included)', async ({
 
   expect(errors).toEqual([])
 })
+
+test('serves a valid robots.txt and a meta description (SEO minimum)', async ({
+  page,
+  request,
+}) => {
+  const robots = await request.get('/robots.txt')
+  expect(robots.ok()).toBe(true)
+  expect(robots.headers()['content-type']).toContain('text/plain')
+  expect(await robots.text()).toBe('User-agent: *\nAllow: /\n')
+
+  await page.goto('/')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /Golden Raspberry Awards/,
+  )
+})
