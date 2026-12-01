@@ -54,6 +54,7 @@
 |---|---|
 | NF-50 | Não definir metas numéricas antes de medir. Registrar no incremento final: tamanho do bundle gzip (saída do build) e um relatório Lighthouse por view, com o ambiente descrito. |
 | NF-51 | Evitar requisições redundantes: trocar de página ou voltar a uma view já visitada reaproveita o cache (ADR-0003). |
+| NF-52 | Estabilidade visual do Dashboard: enquanto os painéis carregam, o espaço das tabelas é reservado (esqueleto com a mesma estrutura), e o CLS medido no Chromium fica abaixo de 0,1 em 412 px e 1280 px de largura. Meta definida depois do baseline (`docs/quality/performance-baseline.md`), que registrou 0,164 (Mobile) e 0,101 (Desktop). Verificado por E2E (`e2e/layout-stability.spec.ts`). |
 
 ## Compatibilidade (não está no PDF — complementar)
 

@@ -509,3 +509,54 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 4. README com link para o baseline; plano com o incremento 8 concluído.
 
 **Arquivos alterados:** `docs/quality/performance-baseline.md` (novo), `README.md`, `docs/specs/implementation-plan.md`, este registro.
+
+## 2026-11-30 — Interação 28 (Claude): correção do CLS e do favicon
+
+**Pedido da usuária:** corrigir o CLS do Dashboard e o 404 do favicon, dois dos achados do baseline.
+
+**Análise:** o NF-50 proíbe metas antes do baseline; com o baseline registrado, uma meta passa a ser permitida. O agente propôs CLS < 0,1 (limite "bom" do Core Web Vitals) como NF-52, verificado por E2E.
+
+**Ações:**
+1. `src/shared/ui/TableSkeleton.tsx` (+ CSS e teste): tabela de esqueleto com a mesma estrutura e as classes do `DataTable`, `aria-hidden`, sem elementos focáveis.
+2. `src/shared/ui/QueryState.tsx`: prop `placeholder`; durante o carregamento mostra o esqueleto e mantém "Loading…" anunciado (`role="status"`, visualmente oculto). Teste novo.
+3. Painéis do Dashboard: esqueleto com 3 linhas (anos com múltiplos vencedores e top 3 estúdios) e duas tabelas de 1 linha com legendas Maximum/Minimum (intervalos de produtores).
+4. `public/favicon.svg` (ícone original: estrela sobre fundo escuro) e `<link rel="icon">` no `index.html`.
+5. E2E: `e2e/layout-stability.spec.ts` soma os layout shifts (`PerformanceObserver`, `hadRecentInput` ignorado) com a API mockada e atraso de 400 ms, em 412 px e 1280 px, e exige < 0,1; `e2e/smoke.spec.ts` exige nenhuma mensagem de erro no console.
+6. Docs: NF-52; seção "Correções após o baseline" em `docs/quality/performance-baseline.md`.
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0.
+
+**Execução 1 (usuária; `verify-inc8.log` e relatórios `*-after.json` conferidos pelo agente):** lint, typecheck, 190/190 testes (cobertura 100%) e build passaram (JS 449,98 kB / 138,31 kB gzip). E2E: 1 falha — `layout-stability` em 412 px com CLS 0,1638, praticamente igual ao baseline antigo (0,164).
+
+**Investigação:**
+1. Os dois relatórios Lighthouse "after" referenciam `assets/index-B-y8bSGP.js`, o bundle **anterior** às correções; o build novo é `index-C4v8sbKr.js`. A medição foi feita contra um `pnpm preview` antigo e não vale como "depois".
+2. O agente copiou o `dist/` novo para o ambiente de nuvem, serviu-o com `python3 -m http.server` e mediu os layout shifts com o Chromium do Playwright (API mockada, atraso de 400 ms): **CLS 0,000 em 412 px e em 1280 px**, com o esqueleto funcionando.
+3. Conclusão: o E2E também rodou contra o servidor antigo — `playwright.config.ts` usava a porta 4173 (a mesma do `pnpm preview` manual) com `reuseExistingServer: !CI`, então reaproveitou o preview aberto para o Lighthouse.
+
+**Correção:** E2E em porta própria (4174) e `reuseExistingServer: false`; os testes sempre fazem o próprio build e nunca usam um servidor já aberto.
+
+## 2026-11-30 — Interação 29 (Claude): React.lazy na `/movies`
+
+**Pedido da usuária:** usar `React.lazy` na `/movies` para atender ao item do Lighthouse "Reduza o JavaScript não usado — economia estimada de 79 KiB". A usuária havia decidido não fazer o code splitting na Interação 26; com o baseline registrado, a decisão foi revista.
+
+**Análise do agente:** os 79 KiB são do único chunk (133,6 KiB transferidos), que inclui React, React Router, TanStack Query e Zod, usados pelas duas rotas; só o código próprio da lista sai do carregamento inicial do Dashboard, então a economia real deve ser menor que a estimativa. O efeito será medido contra o baseline, sem alegação antecipada (NF-50).
+
+**Ações:**
+1. `src/app/routes.ts`: `MoviesPage` com `React.lazy` e import dinâmico.
+2. `src/app/AppLayout.tsx`: `<Suspense>` em volta do `<Outlet />`, com fallback "Loading…" (`role="status"`).
+3. Testes: `App.test.tsx` espera a página da lista com `findBy`; `MovieFilters.test.tsx` renderiza com timers reais até a rota carregada e a primeira página aparecerem e só depois liga os fake timers (o import dinâmico não depende do relógio falso).
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0.
+
+**Tentativa de verificação (usuária):** os quatro relatórios `*-after.json` voltaram a referenciar `index-B-y8bSGP.js` — o build do clone limpo em `/tmp/challenge-clean` (commit `7f74df9`), sem esqueleto, favicon nem lazy — e o `verify-inc8.log` não existia na pasta do projeto, cujo `dist/` ainda era o build de 01:03 (anterior ao lazy). Conclusão do agente: os comandos rodaram no terminal que continuava em `/tmp/challenge-clean`. Relatórios removidos; comandos reenviados com `cd` explícito para a pasta do projeto.
+
+**Execução da usuária (pasta do projeto, commit-base `e2d8628` + alterações não commitadas; conferida pelo agente em `verify-inc8.log`):** lint, typecheck, 190/190 testes em 23 arquivos (cobertura 100%), build com dois chunks (`index-*.js` 137,83 kB gzip; `MoviesPage-*.js` 2,10 kB gzip) e E2E 26/26 passaram, inclusive `layout-stability` em 412 px e 1280 px e o teste de console sem erros.
+
+**Lighthouse depois (relatórios `*-after.json`, build `index-K8xjY7ut.js` confirmado):** CLS do Dashboard 0,164 → 0 (Mobile) e 0,101 → 0 (Desktop); erros no console 1 → 0; Best Practices 96 → 100. `React.lazy`: JS inicial do Dashboard −0,3 KiB transferido; "JS não usado" 79 → 77 KiB (Mobile) e 76 → 75 KiB (Desktop), dentro da variação; na `/movies`, uma requisição extra de 2,4 KiB e LCP Mobile 1,7 → 2,0 s numa execução. Números completos em `docs/quality/performance-baseline.md` (seção "Medição depois das correções").
+
+**Decisão da usuária:** reverter o `React.lazy`.
+**Ações:** `git checkout HEAD -- src/app/routes.ts src/app/AppLayout.tsx src/app/App.test.tsx src/features/movies/MovieFilters.test.tsx` (versões anteriores ao lazy, já versionadas); decisão e motivo registrados em `docs/quality/performance-baseline.md`. Permanecem: esqueleto (NF-52), favicon e porta própria do E2E.
+
+**Execução da usuária (pasta do projeto; `verify-inc8.log` conferido pelo agente, removido em seguida):** lint, typecheck, 190/190 testes (cobertura 100%), build com um único chunk JS (`index-C4v8sbKr.js`, 138,31 kB gzip) e E2E 26/26 passaram.
+
+**Versionamento:** 3 commits — (1) esqueleto dos painéis, NF-52, favicon e E2E de CLS e de console; (2) porta própria do E2E; (3) documentação.

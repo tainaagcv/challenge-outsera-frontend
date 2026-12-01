@@ -49,6 +49,51 @@ Um único chunk de JavaScript, compartilhado pelas duas rotas (React, React Rout
 
 Correções desses itens, se desejadas, devem ser decididas e medidas contra este baseline.
 
+## Correções após o baseline
+
+Decididas pela usuária depois desta medição:
+
+| Achado | Correção | Verificação |
+|---|---|---|
+| CLS do Dashboard | Painéis mostram um esqueleto de tabela (`TableSkeleton`, mesma estrutura e estilos do `DataTable`, oculto da árvore de acessibilidade) enquanto carregam; "Loading…" continua anunciado. Meta NF-52: CLS < 0,1. | E2E `e2e/layout-stability.spec.ts` (API com atraso de 400 ms, 412 px e 1280 px) e nova medição Lighthouse do Dashboard |
+| `favicon.ico` 404 | `public/favicon.svg` e `<link rel="icon">` no `index.html`. | E2E em `e2e/smoke.spec.ts`: nenhuma mensagem de erro no console |
+
+`robots.txt` e meta description não foram alterados (SEO não é requisito).
+
+Depois, a usuária pediu também `React.lazy` na `/movies`, para o item "Reduza o JavaScript não usado" (economia estimada de 76–79 KiB).
+
+## Medição depois das correções
+
+Mesmo método da seção "Lighthouse" (Lighthouse 13.5.0, Chrome 158, janela anônima, `pnpm preview`, uma execução por combinação, API real). Build com esqueleto, favicon e `React.lazy` na `/movies`.
+
+### Bundle
+
+| Arquivo | Antes (gzip) | Depois (gzip) |
+|---|---:|---:|
+| JS inicial (`index-*.js`) | 138,14 kB | 137,83 kB |
+| JS da lista (`MoviesPage-*.js`, só ao abrir `/movies`) | — | 2,10 kB |
+| CSS inicial | 1,64 kB | 1,44 kB |
+| CSS da lista (`MoviesPage-*.css`) | — | 0,48 kB |
+
+### Lighthouse
+
+| Página | Disp. | Perf. | Best Pr. | LCP | CLS | JS transferido | JS não usado (estimado) | Erros no console |
+|---|---|---|---|---|---|---|---|---|
+| `/` | Mobile | 92 → 99 | 96 → 100 | 1,7 → 1,7 s | 0,164 → 0 | 133,9 → 133,6 KiB | 79 → 77 KiB | 1 → 0 |
+| `/` | Desktop | 97 → 100 | 96 → 100 | 0,4 → 0,4 s | 0,101 → 0 | 133,9 → 133,6 KiB | 76 → 75 KiB | 1 → 0 |
+| `/movies` | Mobile | 99 → 98 | 96 → 100 | 1,7 → 2,0 s | 0,001 → 0,001 | 133,9 → 136,0 KiB (2 arquivos) | 77 → 73 KiB | 1 → 0 |
+| `/movies` | Desktop | 100 → 100 | 96 → 100 | 0,4 → 0,4 s | 0,009 → 0,009 | 133,9 → 136,0 KiB (2 arquivos) | 77 → 73 KiB | 1 → 0 |
+
+Accessibility continuou 100 e SEO 82 em todas as combinações.
+
+### Leitura
+
+- **CLS:** resolvido no Dashboard (0 em Mobile e Desktop), também confirmado pelo E2E `layout-stability` (NF-52).
+- **Favicon:** sem erro no console; Best Practices 100.
+- **`React.lazy` na `/movies`:** o JS inicial do Dashboard caiu cerca de 0,3 KiB transferido (0,48 kB gzip no build), e o "JS não usado" estimado variou 1–2 KiB — dentro da variação entre execuções. O restante (~75 KiB) é código das bibliotecas usadas pelas duas rotas, que o code splitting por rota não remove. Na `/movies` há uma requisição a mais (2,4 KiB), e o LCP Mobile foi de 1,7 s para 2,0 s numa única execução, o que pode ser variação ou o custo da requisição extra.
+
+**Decisão:** a usuária decidiu **reverter o `React.lazy`**, porque a medição não mostrou ganho e a mudança acrescentava `Suspense`, um estado de carregamento e uma requisição extra. O build final volta a ter um único chunk de JavaScript; o esqueleto e o favicon permanecem.
+
 ## Relatórios brutos
 
 Os JSON completos do Lighthouse ficaram fora do repositório (`lighthouse-reports/`, no `.gitignore`); este documento resume os números extraídos deles.
