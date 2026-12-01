@@ -25,7 +25,9 @@ describe('WinnersByYearPanel', () => {
     expect(
       within(panel()).getByText('Search for a year to see its winners.'),
     ).toBeInTheDocument()
-    expect(within(panel()).queryByRole('alert')).not.toBeInTheDocument()
+    expect(
+      within(panel()).queryByText(/Enter a 4-digit year/),
+    ).not.toBeInTheDocument()
   })
 
   it('searches with the button and lists Id, Year and Title (CA-26)', async () => {
@@ -68,10 +70,10 @@ describe('WinnersByYearPanel', () => {
       await user.type(input(), value)
       await user.click(searchButton())
 
-      const message = within(panel()).getByRole('alert')
-      expect(message).toHaveTextContent(
+      const message = within(panel()).getByText(
         'Enter a 4-digit year, for example 1990.',
       )
+      expect(message).toHaveAttribute('role', 'status') // NF-44: polite
       expect(input()).toHaveAttribute('aria-invalid', 'true')
       expect(input()).toHaveAccessibleDescription(
         'Enter a 4-digit year, for example 1990.',
@@ -102,11 +104,15 @@ describe('WinnersByYearPanel', () => {
 
     await user.type(input(), 'abc')
     await user.click(searchButton())
-    expect(within(panel()).getByRole('alert')).toBeInTheDocument()
+    expect(
+      within(panel()).getByText('Enter a 4-digit year, for example 1990.'),
+    ).toBeInTheDocument()
 
     await user.clear(input())
 
-    expect(within(panel()).queryByRole('alert')).not.toBeInTheDocument()
+    expect(
+      within(panel()).queryByText('Enter a 4-digit year, for example 1990.'),
+    ).not.toBeInTheDocument()
     expect(input()).toHaveAttribute('aria-invalid', 'false')
   })
 
@@ -118,7 +124,9 @@ describe('WinnersByYearPanel', () => {
     await user.type(input(), '   ')
     await user.click(searchButton())
 
-    expect(within(panel()).queryByRole('alert')).not.toBeInTheDocument()
+    expect(
+      within(panel()).queryByText('Enter a 4-digit year, for example 1990.'),
+    ).not.toBeInTheDocument()
     expect(
       within(panel()).getByText('Search for a year to see its winners.'),
     ).toBeInTheDocument()
@@ -148,7 +156,9 @@ describe('WinnersByYearPanel', () => {
     expect(
       await within(panel()).findByText('No winners found for 2007.'),
     ).toBeInTheDocument()
-    expect(within(panel()).queryByRole('alert')).not.toBeInTheDocument()
+    expect(
+      within(panel()).queryByText(/Unable to load/),
+    ).not.toBeInTheDocument()
   })
 
   it('shows a recoverable error with a retry button', async () => {
@@ -161,9 +171,11 @@ describe('WinnersByYearPanel', () => {
 
     await user.type(input(), '1990{Enter}')
 
-    expect(await within(panel()).findByRole('alert')).toHaveTextContent(
-      'Unable to load winners for 1990. Please try again.',
-    )
+    expect(
+      await within(panel()).findByText(
+        'Unable to load winners for 1990. Please try again.',
+      ),
+    ).toBeInTheDocument()
     await user.click(within(panel()).getByRole('button', { name: 'Try again' }))
     expect(await within(panel()).findByRole('table')).toBeInTheDocument()
   })

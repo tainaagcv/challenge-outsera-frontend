@@ -11,6 +11,10 @@ import { renderApp } from '../../test/renderApp'
 import { server } from '../../test/server'
 
 const endpoint = apiUrl('/yearsWithMultipleWinners')
+/** Região polite (NF-44) que contém a mensagem. */
+const statusOf = (element: HTMLElement) =>
+  element.closest('[role="status"]') as HTMLElement
+
 const panel = () =>
   screen.getByRole('region', { name: 'List years with multiple winners' })
 
@@ -59,7 +63,11 @@ describe('YearsWithMultipleWinnersPanel', () => {
     )
     const { user } = renderApp('/')
 
-    const alert = await within(panel()).findByRole('alert')
+    const alert = statusOf(
+      await within(panel()).findByText(
+        /^Unable to load years with multiple winners\./,
+      ),
+    )
     expect(alert).toHaveTextContent(
       'Unable to load years with multiple winners. Please try again.',
     )
@@ -80,7 +88,11 @@ describe('YearsWithMultipleWinnersPanel', () => {
     server.use(http.get(endpoint, handler))
     renderApp('/')
 
-    const alert = await within(panel()).findByRole('alert')
+    const alert = statusOf(
+      await within(panel()).findByText(
+        /^Unable to load years with multiple winners\./,
+      ),
+    )
     expect(alert).toHaveTextContent(
       /^Unable to load years with multiple winners\.$/,
     )

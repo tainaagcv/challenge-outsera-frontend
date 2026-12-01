@@ -28,6 +28,10 @@
   cursor: pointer;
 }
 
+.validation:empty {
+  margin: 0;
+}
+
 .validation {
   margin: 0 0 var(--space-3);
   color: var(--color-danger);

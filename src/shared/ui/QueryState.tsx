@@ -32,7 +32,8 @@ export function QueryState({
 
   if (status === 'error') {
     return (
-      <div role="alert" className={styles.error}>
+      // NF-44: anunciado com aria-live polite (role="status"), sem interromper o leitor de tela.
+      <div role="status" className={styles.error}>
         <p className={styles.message}>
           {onRetry ? `${errorMessage} Please try again.` : errorMessage}
         </p>

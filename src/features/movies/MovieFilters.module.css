@@ -11,6 +11,10 @@
   border-color: var(--color-danger);
 }
 
+.error:empty {
+  margin: 0;
+}
+
 .error {
   margin: var(--space-1) 0 0;
   color: var(--color-danger);

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { expectNoAccessibilityViolations } from '../../test/accessibility'
@@ -38,7 +38,9 @@ describe('DashboardPage', () => {
     const studios = screen.getByRole('region', {
       name: 'Top 3 studios with winners',
     })
-    expect(await within(studios).findByRole('alert')).toBeInTheDocument()
+    expect(
+      await within(studios).findByText(/^Unable to load studios\./),
+    ).toBeInTheDocument()
 
     expect(
       await within(
@@ -55,6 +57,44 @@ describe('DashboardPage', () => {
   it('has no detectable accessibility violations once loaded (CA-71)', async () => {
     const { container } = renderApp('/')
     await screen.findByRole('table', { name: 'Maximum' })
+
+    await expectNoAccessibilityViolations(container)
+  })
+
+  it('has no detectable accessibility violations with every panel in error (CA-71)', async () => {
+    server.use(
+      ...[
+        '/yearsWithMultipleWinners',
+        '/studiosWithWinCount',
+        '/maxMinWinIntervalForProducers',
+      ].map((path) =>
+        http.get(apiUrl(path), () => HttpResponse.json({}, { status: 503 })),
+      ),
+    )
+    const { container } = renderApp('/')
+    await waitFor(() =>
+      expect(screen.getAllByRole('button', { name: 'Try again' })).toHaveLength(
+        3,
+      ),
+    )
+
+    await expectNoAccessibilityViolations(container)
+  })
+
+  it('has no detectable accessibility violations with empty panels (CA-71)', async () => {
+    server.use(
+      http.get(apiUrl('/yearsWithMultipleWinners'), () =>
+        HttpResponse.json({ years: [] }),
+      ),
+      http.get(apiUrl('/studiosWithWinCount'), () =>
+        HttpResponse.json({ studios: [] }),
+      ),
+      http.get(apiUrl('/maxMinWinIntervalForProducers'), () =>
+        HttpResponse.json({ min: [], max: [] }),
+      ),
+    )
+    const { container } = renderApp('/')
+    await screen.findByText('No producer intervals found.')
 
     await expectNoAccessibilityViolations(container)
   })

@@ -67,11 +67,10 @@ export function YearFilter({ year, onApply }: YearFilterProps) {
         aria-invalid={error !== null}
         aria-describedby={error ? errorId : undefined}
       />
-      {error && (
-        <p id={errorId} className={styles.error} role="alert">
-          {error}
-        </p>
-      )}
+      {/* Região polite sempre presente (NF-44): o texto muda dentro dela. */}
+      <p id={errorId} className={styles.error} role="status">
+        {error}
+      </p>
     </>
   )
 }

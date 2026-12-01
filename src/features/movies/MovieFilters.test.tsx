@@ -142,7 +142,7 @@ describe('movie list filters', () => {
     await settle()
 
     const message = screen.getByText('Enter a 4-digit year.')
-    expect(message).toHaveAttribute('role', 'alert')
+    expect(message).toHaveAttribute('role', 'status') // NF-44: polite
     expect(yearInput()).toHaveAttribute('aria-invalid', 'true')
     expect(yearInput()).toHaveAccessibleDescription('Enter a 4-digit year.')
     expect(requests).toEqual(['page=1&size=15'])

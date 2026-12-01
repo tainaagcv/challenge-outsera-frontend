@@ -28,7 +28,7 @@ describe('QueryState', () => {
     )
 
     expect(screen.getByRole('status')).toHaveTextContent('No results found')
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Unable to load/)).not.toBeInTheDocument()
   })
 
   it('shows the error with a retry button that calls onRetry (CA-12, CA-13)', async () => {
@@ -39,7 +39,7 @@ describe('QueryState', () => {
       </QueryState>,
     )
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
+    expect(screen.getByRole('status')).toHaveTextContent(
       'Unable to load data. Please try again.',
     )
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
@@ -53,7 +53,7 @@ describe('QueryState', () => {
       </QueryState>,
     )
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
+    expect(screen.getByRole('status')).toHaveTextContent(
       /^Unable to load data\.$/,
     )
     expect(screen.queryByRole('button')).not.toBeInTheDocument()

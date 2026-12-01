@@ -94,11 +94,10 @@ export function WinnersByYearPanel() {
           <span className="visually-hidden">Search</span>
         </button>
       </form>
-      {validationError && (
-        <p id={errorId} className={styles.validation} role="alert">
-          {validationError}
-        </p>
-      )}
+      {/* Região polite sempre presente (NF-44): o texto muda dentro dela. */}
+      <p id={errorId} className={styles.validation} role="status">
+        {validationError}
+      </p>
 
       {year === null ? (
         <p className={styles.hint}>Search for a year to see its winners.</p>
