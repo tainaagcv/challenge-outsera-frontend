@@ -20,6 +20,8 @@ Repositório: <https://github.com/tainaagcv/challenge-outsera-frontend>
 - filtro por ano (aplicado 300 ms após a digitação) e por vencedor (Yes/No, Yes, No);
 - página e filtros na URL: links compartilháveis, recarregar a página e voltar/avançar do navegador funcionam.
 
+Um erro inesperado numa página mostra uma mensagem no lugar do conteúdo, com o menu ainda disponível, um link para o Dashboard e um botão para recarregar.
+
 A interface é em inglês, como nos anexos do desafio, e foi feita para larguras a partir de 768 px.
 
 ## Stack
@@ -88,7 +90,7 @@ O CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda, em todo push
 
 ```
 src/
-  app/        composição: layout, menu, rotas, QueryClient
+  app/        composição: layout, menu, rotas, QueryClient, error boundaries
   features/
     dashboard/  os quatro painéis e suas consultas
     movies/     lista, paginação, filtros e estado na URL

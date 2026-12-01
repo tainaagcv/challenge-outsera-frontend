@@ -13,6 +13,7 @@
 | CA-02 | O menu tem os links "Dashboard" e "List"; clicar navega sem recarregar a página. | Teste de componente |
 | CA-03 | O link da view atual tem `aria-current="page"`. | Teste de componente |
 | CA-04 | Rota inexistente mostra página "not found" com link para o Dashboard. | Teste de rotas |
+| CA-05 | (D-18) Erro inesperado de renderização numa página mostra "Something went wrong." dentro do layout (barra superior e menu visíveis), com foco no título, link funcional para o Dashboard e botão para recarregar; nenhum detalhe do erro na tela; navegar pelo menu limpa o erro; axe sem violações. Erro no layout mostra a mesma mensagem numa tela simples, sem o menu. Erros de API não acionam o boundary. | `src/app/RouteErrorBoundary.test.tsx` (rota de teste que lança erro) |
 
 ## Estados comuns a todo painel e à lista (RF-03, RF-04, RF-05)
 
@@ -87,7 +88,7 @@
 
 | Requisito | Critérios |
 |---|---|
-| RF-01 | CA-01, CA-04 |
+| RF-01 | CA-01, CA-04, CA-05 |
 | RF-02 | CA-02, CA-03, CA-72 |
 | RF-03 | CA-10 a CA-14, CA-60 a CA-64 |
 | RF-04a | CA-20, CA-10 a CA-14 |

@@ -560,3 +560,41 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 **Execução da usuária (pasta do projeto; `verify-inc8.log` conferido pelo agente, removido em seguida):** lint, typecheck, 190/190 testes (cobertura 100%), build com um único chunk JS (`index-C4v8sbKr.js`, 138,31 kB gzip) e E2E 26/26 passaram.
 
 **Versionamento:** 3 commits — (1) esqueleto dos painéis, NF-52, favicon e E2E de CLS e de console; (2) porta própria do E2E; (3) documentação.
+
+## 2026-11-30 — Interação 30 (Claude): ErrorBoundary de rota
+
+**Pedido da usuária (resumo):** implementar um error boundary para erros inesperados de renderização, no lugar da tela padrão do React Router ("Unexpected Application Error!"): usar o `ErrorBoundary` das rotas do React Router, sem biblioteca nova; manter barra superior e menu e trocar só o conteúdo da página (tela simples só se o layout quebrar); mensagem em inglês ("Something went wrong.") com link para o Dashboard e botão para recarregar; sem stack trace na tela e console só em desenvolvimento; erro some ao navegar pelo menu; foco no título; erros de API continuam no `QueryState`. Testes com rota de teste que lança erro (mensagem com menu, link para o Dashboard, axe). Registrar como D-18, atualizar ADR e este registro. Revê a decisão da Interação 26, que adiava o ErrorBoundary.
+
+**Análise de conflito com a spec:** nenhum. Achado durante a implementação, verificado no código instalado: o React 19 em produção registra erros capturados com `console.error` (`defaultOnCaughtError`) e o React Router também (`componentDidCatch` do boundary de rota), a menos que se passe `onError` ao `RouterProvider`. Para cumprir "console só em desenvolvimento", os dois passaram a usar `reportRenderError`.
+
+**Ações:**
+1. `src/app/RouteErrorBoundary.tsx` (+ CSS): `PageErrorBoundary` (dentro do layout) e `AppErrorBoundary` (tela simples), com a mesma mensagem; foco no título (`tabIndex={-1}`).
+2. `src/app/routes.ts`: `pageRoutes` e `createRoutes(pages)`; rota raiz com `ErrorBoundary: AppErrorBoundary` e uma rota sem caminho com `ErrorBoundary: PageErrorBoundary` em volta das páginas.
+3. `src/app/errorReporting.ts`: `reportRenderError` (console só em desenvolvimento) e `reloadPage`; `App.tsx` passa `onError` ao `RouterProvider`; `main.tsx` passa `onCaughtError` ao `createRoot`.
+4. `src/test/renderApp.tsx`: terceiro parâmetro opcional com rotas de teste.
+5. Testes: `RouteErrorBoundary.test.tsx` (conteúdo trocado com barra superior e menu visíveis; sem detalhes na tela e log em desenvolvimento; foco no título; link para o Dashboard; menu limpa o erro; botão de recarregar; axe; layout quebrado → tela simples sem menu; erro de API continua no `QueryState`) e `errorReporting.test.ts`.
+6. Docs: D-18, CA-05, ADR-0002 (`app/` inclui error boundaries) e README.
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0.
+
+**Execução 1 (usuária; `verify-d18.log`):** lint, typecheck, 203/203 testes em 25 arquivos (cobertura 100%), build e E2E 26/26 passaram. A usuária relatou, numa execução separada, falha do `layout-stability` em 412 px com CLS 0,1638.
+
+## 2026-11-30 — Interação 31 (Claude): revisão do ErrorBoundary e investigação do CLS
+
+**Pedido da usuária (resumo):** (1) o teste do erro de layout montava uma árvore própria e passaria mesmo sem o `AppErrorBoundary` no `createRoutes` — tornar o layout injetável e usar `createRoutes` com um layout que quebra; (2) repassar o `componentStack` ao `reportRenderError` e evitar o mesmo erro duas vezes no console (`onCaughtError` + `onError` do `RouterProvider`); (3) anotar no D-18 que a ausência de telemetria em produção é intencional e que `reportRenderError` é onde ela entraria; (4) investigar a falha do `layout-stability` antes de corrigir: repetir o teste 5 vezes, repetir sem as mudanças do ErrorBoundary (`git stash`) e mostrar os elementos deslocados — correção no teste se for instabilidade, no código se for regressão, sem aumentar o limite de 0,1.
+
+**Ações:**
+1. `createRoutes(pages, Layout = AppLayout)`; o teste usa `createRoutes(pageRoutes, BrokenLayout)`.
+2. `reportRenderError(error, { componentStack, isDevelopment })`; `rootErrorOptions.onCaughtError` repassa o `componentStack`, usado no `main.tsx` e no `renderApp`. O `RouterProvider` recebe `ignoreRouterError` (só desliga o log do React Router). Com os dois registrando, o mesmo erro sairia duas vezes no console em desenvolvimento; agora o teste exige exatamente um registro, com o `componentStack` contendo `CrashingPage`.
+3. D-18 atualizado (ponto único de registro; telemetria fora de escopo, intencionalmente).
+4. `e2e/layout-stability.spec.ts`: o teste coleta cada layout shift com as `sources` (elemento, retângulo antes e depois), o tamanho da janela e a altura da página; anexa o JSON ao relatório e o mostra na mensagem de falha. Limite de 0,1 inalterado.
+
+**Observação:** no `verify-d18.log` o teste de 412 px passou, o que já sugere instabilidade; a confirmação depende das execuções repetidas.
+
+**Verificação do agente (shell local):** `eslint .`, `prettier --check .` e `tsc -b` → exit 0.
+
+**Investigação do CLS (usuária; `verify-cls-current.log` conferido pelo agente):** `pnpm exec playwright test e2e/layout-stability.spec.ts --repeat-each=5` no estado atual → **10/10 passaram** (5 × 412 px e 5 × 1280 px). A falha relatada não se reproduziu; a execução sem as mudanças do ErrorBoundary (`git stash`) não foi feita. Sem evidência de regressão nem dos elementos deslocados, **nenhuma correção foi aplicada** (nem no teste, nem no código); o diagnóstico com as `sources` ficou no teste para mostrar a causa se a falha voltar. Log removido.
+
+**Pedido da usuária:** fazer o commit das alterações.
+**Versionamento:** 3 commits — (1) error boundaries de rota e registro de erros; (2) diagnóstico de layout shifts no E2E; (3) documentação. `eslint .` e `tsc -b` no shell local antes de cada commit.
+**Pendente:** a suíte completa (lint, typecheck, testes com cobertura, build e E2E) ainda não rodou com os ajustes desta interação (`componentStack`, registro único, layout injetável); a execução da usuária mais recente (Interação 30) é anterior a eles.

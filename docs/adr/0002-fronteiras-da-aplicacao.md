@@ -20,7 +20,7 @@ Opção 2:
 
 ```
 src/
-  app/        composição: layout, menu, rotas, providers (QueryClient)
+  app/        composição: layout, menu, rotas, providers (QueryClient), error boundaries de rota (D-18)
   features/
     dashboard/   painéis, hooks de dados do dashboard, testes
     movies/      lista, filtros, paginação, estado de URL, testes
