@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { dashboardHandlers, moviesListHandler } from '../test/apiHandlers'
 import { expectNoAccessibilityViolations } from '../test/accessibility'
@@ -68,6 +68,33 @@ describe('application shell', () => {
 
     await user.click(screen.getByRole('link', { name: 'Go to the Dashboard' }))
     expect(router.state.location.pathname).toBe('/')
+  })
+
+  it.each([
+    ['/', 'Dashboard · Golden Raspberry Awards'],
+    ['/movies', 'List movies · Golden Raspberry Awards'],
+    ['/does-not-exist', 'Page not found · Golden Raspberry Awards'],
+  ])(
+    'names the browser tab after the page at %s (D-20)',
+    async (path, title) => {
+      renderApp(path)
+
+      await waitFor(() => expect(document.title).toBe(title))
+    },
+  )
+
+  it('updates the browser tab title when navigating (D-20)', async () => {
+    const { user } = renderApp('/')
+    await waitFor(() =>
+      expect(document.title).toBe('Dashboard · Golden Raspberry Awards'),
+    )
+
+    await user.click(within(mainNav()).getByRole('link', { name: 'List' }))
+
+    await waitFor(() =>
+      expect(document.title).toBe('List movies · Golden Raspberry Awards'),
+    )
+    expect(document.head.querySelectorAll('title')).toHaveLength(1)
   })
 
   it('offers a skip link to the main content', () => {

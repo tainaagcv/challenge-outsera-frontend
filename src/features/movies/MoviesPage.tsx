@@ -1,5 +1,6 @@
 import { retryHandler } from '../../api/retry'
 import type { Movie } from '../../api/schemas'
+import { pageTitle } from '../../shared/pageTitle'
 import { DataTable, type Column } from '../../shared/ui/DataTable'
 import { Pagination } from '../../shared/ui/Pagination'
 import { QueryState } from '../../shared/ui/QueryState'
@@ -67,6 +68,7 @@ export function MoviesPage() {
 
   return (
     <>
+      <title>{pageTitle('List movies')}</title>
       <h1 className={styles.title}>List movies</h1>
       {/* "Updating…" fica fora do trecho com aria-busy, para ser anunciado. */}
       {query.isPlaceholderData && (

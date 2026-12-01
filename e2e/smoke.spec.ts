@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 test('serves the production build', async ({ page }) => {
   await page.goto('/')
 
-  await expect(page).toHaveTitle('Golden Raspberry Awards')
+  await expect(page).toHaveTitle('Dashboard · Golden Raspberry Awards')
   await expect(page.getByRole('banner')).toHaveText('Golden Raspberry Awards')
 })
 
@@ -40,4 +40,12 @@ test('serves a valid robots.txt and a meta description (SEO minimum)', async ({
     'content',
     /Golden Raspberry Awards/,
   )
+})
+
+test('names the browser tab after each page (D-20)', async ({ page }) => {
+  await page.goto('/')
+  await expect(page).toHaveTitle('Dashboard · Golden Raspberry Awards')
+
+  await page.goto('/does-not-exist')
+  await expect(page).toHaveTitle('Page not found · Golden Raspberry Awards')
 })
