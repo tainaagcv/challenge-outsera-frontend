@@ -26,7 +26,9 @@ function recordListRequests() {
 }
 
 const table = () => screen.getByRole('table', { name: /^Movies, page/ })
-const bodyRows = () => within(table()).getAllByRole('row').slice(1)
+/** Só as linhas de dados: o cabeçalho tem a linha de títulos e a de filtros. */
+const bodyRows = () =>
+  within(table().querySelector('tbody') as HTMLElement).getAllByRole('row')
 const pagination = () =>
   within(screen.getByRole('navigation', { name: 'Pagination' }))
 
