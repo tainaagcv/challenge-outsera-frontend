@@ -95,14 +95,14 @@ src/
     dashboard/  os quatro painéis e suas consultas
     movies/     lista, paginação, filtros e estado na URL
   api/        cliente HTTP (timeout de 10 s), erros, schemas Zod, endpoints, query keys, política de retentativa
-  shared/     funções puras e componentes usados pelas duas features (tabela, painel, estados, paginação)
+  shared/     funções puras e componentes genéricos, sem regra de negócio (tabela, painel, estados, paginação)
   styles/     tokens CSS e estilos globais
   test/       setup, servidor MSW e fixtures
 e2e/          testes Playwright
 docs/         especificação, ADRs e registro de IA
 ```
 
-`app` depende de `features`, que dependem de `api` e `shared`; uma feature não importa a outra. O ESLint barra imports que quebrem essas fronteiras ([ADR-0002](docs/adr/0002-fronteiras-da-aplicacao.md)).
+`app` depende de `features`, que dependem de `api` e `shared`; uma feature não importa a outra. O ESLint barra imports que quebrem essas fronteiras ([ADR-0002](docs/adr/0002-fronteiras-da-aplicacao.md)). Um componente fica em `shared/ui` por ser genérico, mesmo que só uma feature o use ([ADR-0008](docs/adr/0008-emendas-pos-aceitacao.md)).
 
 ## Documentação
 

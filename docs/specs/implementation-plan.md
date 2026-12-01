@@ -1,7 +1,7 @@
 # Plano de implementação
 
 - **Status:** Aceito em 2026-11-30. Todos os ADRs (0001–0007) estão `Accepted`; o ADR-0008 (aceito no incremento 9) reúne as emendas feitas depois.
-- **Estado atual:** incrementos 0 a 8 concluídos (API, shell, Dashboard, lista paginada, filtros, acessibilidade e responsividade, README e baseline); incremento 9 (autorrevisão) em andamento.
+- **Estado atual:** incrementos 0 a 9 concluídos (API, shell, Dashboard, lista paginada, filtros, acessibilidade e responsividade, README e baseline, autorrevisão).
 
 ## Definition of Done comum a todo incremento
 
@@ -28,7 +28,7 @@
 | 6 | **Filtros**: ano (debounce 300 ms, validação, mantém último resultado aplicado) e vencedor; reset de página atômico | CA-44 a CA-49 | Fake timers (299 ms → 0 requisições; 300 ms → 1); entrada inválida mantém tabela e URL; E2E de filtros combinados na URL. **Concluído** (181 testes; cobertura 100%; bundle 138,05 kB gzip) |
 | 7 | **Acessibilidade e responsividade** | CA-70 a CA-72 | axe em todos os estados; teclado; E2E sem rolagem horizontal em 768×1280 e 1280×800. Pendências anotadas na revisão do incremento 5: (a) ~~mensagem própria para página inexistente~~ — feito ("Page N does not exist."); (b) ~~mover o aviso "Updating…" para fora do contêiner com `aria-busy`~~ — feito no incremento 6 (`aria-busy` só no `<tbody>`) **Concluído** (187 testes; E2E 23; cobertura 100%; bundle 138,14 kB gzip) |
 | 8 | **README final e publicação** | CA-74, CA-77 | Clone limpo seguindo só o README; repositório público (D-12); baseline de bundle e Lighthouse (NF-50). Sem deploy (decisão da usuária). **Concluído** (clone limpo OK; baseline em `docs/quality/performance-baseline.md`) |
-| 9 | **Autorrevisão** com checklist de code review; revisão final dos ADRs | Todos | Limitações conhecidas no README (ex.: empate no top 3, D-06) |
+| 9 | **Autorrevisão** com checklist de code review; revisão final dos ADRs | Todos | Limitações conhecidas no README (ex.: empate no top 3, D-06) **Concluído** em duas rodadas de autorrevisão (Interações 34 e 35 do registro de IA); emendas aos ADRs no ADR-0008; D-20. |
 
 ## Limitações conhecidas (para o README do incremento 9)
 

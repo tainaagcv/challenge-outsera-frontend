@@ -657,3 +657,24 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 **Execução da usuária (pasta do projeto, commit-base `f88bc6b` + estas alterações):** `pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm test:e2e`, informado pela usuária como aprovado. O `verify-inc9.log`, conferido pelo agente, registrou só a última etapa, porque o `tee` estava ligado apenas ao `pnpm test:e2e`: E2E 28/28 passaram. Como as etapas estavam encadeadas com `&&`, o E2E só roda se lint, typecheck, testes com cobertura (limite de 85%) e build terminarem sem erro. Os números de testes unitários, cobertura e bundle desta execução não foram registrados.
 
 **Versionamento:** 3 commits — (1) ajustes de código da autorrevisão; (2) título da aba por página (D-20); (3) documentação (D-07, D-20, ADR-0008, plano, README, registro de IA).
+
+## 2026-11-30 — Interação 35 (Claude): segunda autorrevisão e fechamento do incremento 9
+
+**Pedido da usuária:** fazer a autorrevisão novamente.
+
+**Achados apresentados (sem alterar arquivos):** (1) a legenda da tabela da lista, oculta e lida pelo leitor de tela, dizia "Movies, page 1 of 0" para filtro sem resultados (`totalPages: 0`) e "Movies, page 1000 of 14" para página inexistente; (2) a tela de erro inesperado (D-18) não tinha título de aba próprio e voltava ao título do `index.html`; (3) a seção "Estrutura" do README dizia que `shared/` tem componentes usados pelas duas features, o que contradiz o ADR-0008; (4) o E2E do D-20 repetia o título do Dashboard, já conferido em outro teste, e não cobria `/movies`; (5) o plano ainda marcava o incremento 9 como em andamento. Conferidos sem achados: fronteiras de import, ausência de `any`, `@ts-`, `eslint-disable` e TODO, CSS só com tokens, CI igual ao ADR-0006, Node e pnpm coerentes com o README, limitações do README.
+
+**Decisões da usuária:** aplicar 1, 3, 4 e 5; no item 2, título próprio na tela de erro.
+
+**Ações:**
+1. `src/features/movies/MoviesPage.tsx`: legenda "Movies" quando a página vem sem linhas; "Movies, page X of Y" só com linhas. `MoviesPage.test.tsx` confere a legenda nos dois casos (CA-52).
+2. `src/app/RouteErrorBoundary.tsx`: `<title>` "Something went wrong · Golden Raspberry Awards" nas duas telas de erro; `RouteErrorBoundary.test.tsx` confere o título com erro na página e no layout, e que o `<head>` tem um único `<title>`. D-20 complementado.
+3. `README.md`: `shared/` descrito como funções puras e componentes genéricos, sem regra de negócio, com link para o ADR-0008.
+4. `e2e/smoke.spec.ts`: o teste do D-20 confere `/movies` (com o mock da lista) e a página 404.
+5. `docs/specs/implementation-plan.md`: incrementos 0 a 9 concluídos.
+
+**Verificação do agente (shell local):** `prettier --write`, `eslint .` e `tsc -b` → exit 0.
+
+**Execução da usuária (pasta do projeto, commit-base `64d37bd` + estas alterações; `verify-inc9b.log` conferido pelo agente):** a usuária revisou o código e rodou `pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm test:e2e`, agora com todas as etapas no log: lint e Prettier OK, typecheck OK, 221/221 testes em 27 arquivos (cobertura 100% de linhas, branches, funções e statements), build (`index-Dxo0ursa.js`, 138,88 kB gzip) e E2E 28/28 passaram.
+
+**Versionamento:** 3 commits — (1) legenda da lista sem linhas; (2) título da aba nas telas de erro (D-20); (3) documentação (D-20, README, plano, registro de IA).
