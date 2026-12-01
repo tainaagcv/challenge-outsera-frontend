@@ -1,5 +1,7 @@
 # ADR-0005: Estilos e componentes
 
+> Emendado pelo [ADR-0008](0008-emendas-pos-aceitacao.md).
+
 - **Status:** Accepted (2026-11-30)
 - **Data:** 2026-11-30
 - **Requisitos:** RF-04, RF-05 (anexos), RNF-01, NF-01 a NF-03, NF-40 a NF-46

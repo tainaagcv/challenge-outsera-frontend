@@ -1,5 +1,7 @@
 # ADR-0006: Estratégia de testes e CI
 
+> Emendado pelo [ADR-0008](0008-emendas-pos-aceitacao.md).
+
 - **Status:** Accepted (2026-11-30)
 - **Data:** 2026-11-30
 - **Requisitos:** RF-06, CA-70, CA-73, CA-76, NF-31, NF-32, NF-45, D-13, D-14, D-15

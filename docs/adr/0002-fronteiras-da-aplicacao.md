@@ -1,5 +1,7 @@
 # ADR-0002: Fronteiras da aplicação
 
+> Emendado pelo [ADR-0008](0008-emendas-pos-aceitacao.md).
+
 - **Status:** Accepted (2026-11-30)
 - **Data:** 2026-11-30
 - **Requisitos:** RNF-02, RNF-03, NF-12, NF-13

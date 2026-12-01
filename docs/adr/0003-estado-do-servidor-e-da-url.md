@@ -1,5 +1,7 @@
 # ADR-0003: Estado do servidor e estado da URL
 
+> Emendado pelo [ADR-0008](0008-emendas-pos-aceitacao.md).
+
 - **Status:** Accepted (2026-11-30)
 - **Data:** 2026-11-30
 - **Requisitos:** RF-04, RF-05, CA-10 a CA-14, CA-41 a CA-54, NF-51, D-03, D-05, D-10

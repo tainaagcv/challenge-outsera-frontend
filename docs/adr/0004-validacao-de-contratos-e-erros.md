@@ -1,5 +1,7 @@
 # ADR-0004: Validação de contratos e normalização de erros
 
+> Emendado pelo [ADR-0008](0008-emendas-pos-aceitacao.md).
+
 - **Status:** Accepted (2026-11-30)
 - **Data:** 2026-11-30
 - **Requisitos:** RF-03, CA-12, CA-60 a CA-63, NF-10

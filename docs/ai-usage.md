@@ -636,3 +636,24 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 **Execução da usuária (pasta do projeto, commit-base `8906bec` + estas alterações; `verify-d19.log` conferido pelo agente, removido em seguida):** lint, typecheck, 214/214 testes em 26 arquivos (cobertura 100%), build (`index-Bbrf_Uok.js`, 138,82 kB gzip) e E2E passaram.
 
 **Versionamento:** 2 commits — (1) `DataTable`/`QueryState` (esqueleto nas linhas e `placeholder={null}`); (2) lista com esqueleto na troca de filtro + documentação.
+
+## 2026-11-30 — Interação 34 (Claude): autorrevisão do incremento 9
+
+**Pedido da usuária:** seguir para o incremento 9 (autorrevisão com checklist de code review e revisão final dos ADRs), apresentando os achados antes de corrigir.
+
+**Achados apresentados (sem alterar arquivos):** (1) `MAX_PAGE_SIZE` sem uso, com `100` repetido no schema; (2) `fetchMoviesPage` e `fetchWinnersByYear` lançavam `ZodError` de forma síncrona apesar de devolver Promise; (3) `document.title` igual em todas as rotas (WCAG 2.4.2), fora da spec; (4) inconsistências pequenas: cabeçalho do esqueleto montado de dois jeitos, ordem dos imports do `YearFilter`, comentário do `Panel`, URL da API repetida no E2E de layout; (5) ano inválido depois de uma busca válida no Dashboard mantém os resultados anteriores, caso não especificado; (6–10) documentação desatualizada: ADR-0003 (`keepPreviousData`), ADR-0006 (porta 4173), ADR-0002/0005 (sem `TableSkeleton`; regra de `shared/ui` diferente do uso real), plano (0 a 7 concluídos) e link do README (D-01 a D-17).
+
+**Decisões da usuária:** aplicar 1, 2 e 4; item 3 aprovado com o formato `<página> · Golden Raspberry Awards`, registrado como D-20; item 5 mantido como está e registrado no D-07 (mesma regra do D-05; a coluna Year mostra de que ano são os resultados), sem entrar nas limitações. Para a documentação, em vez de editar de novo os ADRs aceitos, criar o ADR-0008 reunindo as emendas feitas depois da aceitação (como pede o ADR-0007), com uma linha "Emendado pelo ADR-0008" no topo dos ADRs emendados; atualizar o plano e o link do README.
+
+**Ações:**
+1. `src/api/schemas.ts`: `size` limitado por `MAX_PAGE_SIZE`.
+2. `src/api/moviesApi.ts`: `fetchMoviesPage` e `fetchWinnersByYear` passam a ser `async`; `moviesApi.test.ts` espera Promise rejeitada com `ZodError`, ainda sem requisição (CA-62).
+3. `src/shared/pageTitle.ts` (+ teste); `<title>` do React 19 em `DashboardPage`, `MoviesPage` e `NotFoundPage`; testes em `App.test.tsx` (título por rota, atualização ao navegar, um único `<title>` no `head`) e em `e2e/smoke.spec.ts`.
+4. `TopStudiosPanel` e `YearsWithMultipleWinnersPanel` com `const headers`, como o `ProducerIntervalsPanel`; imports do `YearFilter` reordenados; comentário do `Panel` corrigido; `e2e/layout-stability.spec.ts` usa `API_BASE_URL`.
+5. Docs: D-07 complementado e D-20 em `requirements.md`; `docs/adr/0008-emendas-pos-aceitacao.md` (emendas aos ADRs 0002 a 0006, incluindo a regra de `shared/ui`: componente genérico, sem regra de negócio, mesmo com um consumidor só) e linha de emenda no topo desses ADRs; plano (0 a 8 concluídos, 9 em andamento); README (D-01 a D-20).
+
+**Verificação do agente (shell local):** `prettier --write`, `eslint .` e `tsc -b` → exit 0.
+
+**Execução da usuária (pasta do projeto, commit-base `f88bc6b` + estas alterações):** `pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm test:e2e`, informado pela usuária como aprovado. O `verify-inc9.log`, conferido pelo agente, registrou só a última etapa, porque o `tee` estava ligado apenas ao `pnpm test:e2e`: E2E 28/28 passaram. Como as etapas estavam encadeadas com `&&`, o E2E só roda se lint, typecheck, testes com cobertura (limite de 85%) e build terminarem sem erro. Os números de testes unitários, cobertura e bundle desta execução não foram registrados.
+
+**Versionamento:** 3 commits — (1) ajustes de código da autorrevisão; (2) título da aba por página (D-20); (3) documentação (D-07, D-20, ADR-0008, plano, README, registro de IA).

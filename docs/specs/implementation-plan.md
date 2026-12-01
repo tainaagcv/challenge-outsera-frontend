@@ -1,7 +1,7 @@
 # Plano de implementação
 
-- **Status:** Aceito em 2026-11-30. Todos os ADRs (0001–0007) estão `Accepted`.
-- **Estado atual:** incrementos 0 a 7 concluídos (API, shell, Dashboard, lista paginada, filtros, acessibilidade e responsividade).
+- **Status:** Aceito em 2026-11-30. Todos os ADRs (0001–0007) estão `Accepted`; o ADR-0008 (aceito no incremento 9) reúne as emendas feitas depois.
+- **Estado atual:** incrementos 0 a 8 concluídos (API, shell, Dashboard, lista paginada, filtros, acessibilidade e responsividade, README e baseline); incremento 9 (autorrevisão) em andamento.
 
 ## Definition of Done comum a todo incremento
 

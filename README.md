@@ -106,7 +106,7 @@ docs/         especificação, ADRs e registro de IA
 
 ## Documentação
 
-- [Requisitos e decisões complementares (D-01 a D-17)](docs/specs/requirements.md)
+- [Requisitos e decisões complementares (D-01 a D-20)](docs/specs/requirements.md)
 - [Requisitos não funcionais](docs/specs/non-functional-requirements.md)
 - [Critérios de aceite](docs/specs/acceptance-criteria.md)
 - [Contratos da API e comportamento observado](docs/specs/api-contracts.md)
