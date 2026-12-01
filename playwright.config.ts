@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const port = 4173
+// Porta própria, diferente do `pnpm preview` manual (4173): os E2E nunca
+// reaproveitam um servidor já aberto, que poderia servir um build antigo.
+const port = 4174
 const baseURL = `http://localhost:${port}`
 const isCI = Boolean(process.env.CI)
 
@@ -20,7 +22,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm preview --port ${port} --strictPort`,
     url: baseURL,
-    reuseExistingServer: !isCI,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 })
