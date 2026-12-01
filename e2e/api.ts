@@ -26,8 +26,14 @@ export async function mockDashboardApi(page: Page) {
   })
 }
 
-/** Responde a lista paginada (`/api/movies?page=&size=`) com `buildMoviesPage`. */
-export async function mockMoviesListApi(page: Page) {
+/**
+ * Responde a lista paginada (`/api/movies?page=&size=`) com `buildMoviesPage`.
+ * `totalElements` permite simular, por exemplo, uma consulta sem resultado.
+ */
+export async function mockMoviesListApi(
+  page: Page,
+  { totalElements }: { totalElements?: number } = {},
+) {
   await page.route(
     (url) => url.origin === API_ORIGIN && url.pathname === '/api/movies',
     (route) => {
@@ -36,6 +42,7 @@ export async function mockMoviesListApi(page: Page) {
         json: buildMoviesPage({
           page: Number(params.get('page')),
           size: Number(params.get('size')),
+          totalElements,
         }),
       })
     },
