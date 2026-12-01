@@ -135,6 +135,7 @@ describe('MoviesPage', () => {
       await screen.findByText('Page 99 does not exist.'),
     ).toBeInTheDocument()
     expect(screen.queryByText('No movies found.')).not.toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Movies' })).toBeInTheDocument()
     expect(
       screen.queryByRole('navigation', { name: 'Pagination' }),
     ).not.toBeInTheDocument()
@@ -267,6 +268,7 @@ describe('MoviesPage', () => {
 
     expect(await screen.findByText('No movies found.')).toBeInTheDocument()
     expect(screen.queryByText(/does not exist/)).not.toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Movies' })).toBeInTheDocument()
   })
 
   it.each([

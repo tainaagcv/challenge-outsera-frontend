@@ -80,9 +80,11 @@ export function MoviesPage() {
           continuem disponíveis com lista vazia, erro ou carregamento. Só o
           <tbody> recebe aria-busy: filtros e validação seguem anunciáveis. */}
       <DataTable
-        // Descreve os dados exibidos (que podem ser os anteriores durante o carregamento).
+        // Descreve os dados exibidos (que podem ser os anteriores durante o
+        // carregamento). Sem linhas (filtro vazio ou página inexistente), só
+        // "Movies": "page 1 of 0" ou "page 99 of 14" não descreveria a tela.
         caption={
-          data
+          data && !isEmpty
             ? `Movies, page ${data.number + 1} of ${data.totalPages}`
             : 'Movies'
         }
