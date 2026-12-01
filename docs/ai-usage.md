@@ -485,3 +485,27 @@ Mantidos: React + Vite com CSR, fronteiras por feature, URL como estado da lista
 **Verificação do agente (shell local):** `prettier --check .` → exit 0.
 
 **Pendente:** verificação do CA-74 (clone limpo seguindo só o README) e baseline de bundle e Lighthouse (NF-50), executados pela usuária.
+
+## 2026-11-30 — Interação 26 (Claude): code splitting e ErrorBoundary
+
+**Pedido da usuária:** adicionar `React.lazy` na rota `/movies` e um ErrorBoundary na rota raiz.
+
+**Análise do agente:** o `React.lazy` esbarra no NF-50 (não alegar ganho de desempenho sem baseline) e no plano, que mede o baseline neste incremento; React, React Router, TanStack Query e Zod são usados pelas duas rotas, então o chunk próprio da lista tende a ser pequeno. Para ambos os itens, o agente sugeriu as APIs de rota do React Router (`lazy` na rota e `ErrorBoundary` na rota raiz), sem dependência nova.
+
+**Decisões da usuária:** não fazer o code splitting da `/movies`; não implementar o ErrorBoundary agora.
+
+**Arquivos alterados:** apenas este registro.
+
+## 2026-11-30 — Interação 27 (Claude): verificação do clone limpo e baseline
+
+**Execução da usuária — clone limpo (CA-74):** `git clone ~/Projects/challenge-outsera-frontend /tmp/challenge-clean` (commit `7f74df9`) e, seguindo só o README, `pnpm install --frozen-lockfile` → `pnpm lint` → `pnpm typecheck` → `pnpm test:coverage` → `pnpm build` → `pnpm exec playwright install chromium` → `pnpm test:e2e`. Resultado conferido pelo agente em `verify-inc8-clean.log`: Node v26.13.1, pnpm 12.23.0; lockfile aceito sem resolução; 187/187 testes (cobertura 100%); build (JS 449,02 kB / 138,14 kB gzip; CSS 5,88 kB / 1,64 kB gzip); E2E 23/23; nenhuma etapa com falha.
+
+**Execução da usuária — Lighthouse (NF-50):** quatro relatórios JSON (Dashboard e lista; Mobile e Desktop), Lighthouse 13.5.0 no Chrome 158, janela anônima, sobre `pnpm preview`, salvos em `lighthouse-reports/` (ignorado pelo git).
+
+**Ações do agente:**
+1. Extraídos pontuações, FCP, LCP, TBT, CLS, Speed Index, bytes transferidos e configurações (formFactor, throttling, ambiente) com um script Python sobre os JSON.
+2. Investigados os itens abaixo de 100: erro de console (`/favicon.ico` 404), `robots.txt` inválido (o preview devolve o `index.html`), falta de meta description e CLS do Dashboard (deslocamento do painel de intervalos de produtores).
+3. Criado `docs/quality/performance-baseline.md` com os números, o método e os achados, sem metas e sem correções (NF-50).
+4. README com link para o baseline; plano com o incremento 8 concluído.
+
+**Arquivos alterados:** `docs/quality/performance-baseline.md` (novo), `README.md`, `docs/specs/implementation-plan.md`, este registro.

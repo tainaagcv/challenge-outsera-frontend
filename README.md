@@ -110,6 +110,7 @@ docs/         especificação, ADRs e registro de IA
 - [Contratos da API e comportamento observado](docs/specs/api-contracts.md)
 - [Plano de implementação](docs/specs/implementation-plan.md)
 - [ADRs](docs/adr/)
+- [Baseline de desempenho (bundle e Lighthouse)](docs/quality/performance-baseline.md)
 
 ## Uso de IA
 
