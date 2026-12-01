@@ -47,8 +47,11 @@ async function request<Schema extends z.ZodType>(
   return result.data
 }
 
-/** Parâmetros inválidos são erro de programação e nunca chegam à API (CA-62). */
-export function fetchMoviesPage(
+/**
+ * Parâmetros inválidos são erro de programação e nunca chegam à API (CA-62).
+ * `async` para que o `ZodError` saia como Promise rejeitada, como os demais erros.
+ */
+export async function fetchMoviesPage(
   params: MoviePageParams,
   signal?: AbortSignal,
 ): Promise<MoviePage> {
@@ -90,7 +93,7 @@ export function fetchProducerIntervals(
   )
 }
 
-export function fetchWinnersByYear(
+export async function fetchWinnersByYear(
   year: number,
   signal?: AbortSignal,
 ): Promise<Movie[]> {

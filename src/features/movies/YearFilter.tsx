@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useId, useState } from 'react'
-import { useDebouncedValue } from './useDebouncedValue'
 import { parseYearInput } from '../../shared/yearInput'
+import { useDebouncedValue } from './useDebouncedValue'
 import styles from './MovieFilters.module.css'
 
 /** D-05: espera de digitação antes de aplicar; não é o timeout HTTP (D-16). */

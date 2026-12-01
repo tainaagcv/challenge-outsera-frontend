@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { MAX_PAGE_SIZE } from './config'
 
 const integer = z.number().int()
 const nonNegativeInteger = integer.min(0)
@@ -56,7 +57,7 @@ export const apiErrorBodySchema = z.union([
 
 export const moviePageParamsSchema = z.object({
   page: nonNegativeInteger,
-  size: integer.min(1).max(100),
+  size: integer.min(1).max(MAX_PAGE_SIZE),
   year: yearSchema.optional(),
   winner: z.boolean().optional(),
 })

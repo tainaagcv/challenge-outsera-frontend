@@ -6,7 +6,7 @@ interface PanelProps {
   children: ReactNode
 }
 
-/** Seção com título, usada pelos painéis do Dashboard e pela lista. */
+/** Seção com título, usada pelos painéis do Dashboard. */
 export function Panel({ title, children }: PanelProps) {
   const headingId = useId()
 

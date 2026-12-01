@@ -14,6 +14,7 @@ const columns: Column<YearRow>[] = [
   { header: 'Year', cell: (row) => row.year },
   { header: 'Win Count', cell: (row) => row.winnerCount },
 ]
+const headers = columns.map((column) => column.header)
 
 export function YearsWithMultipleWinnersPanel() {
   const query = useYearsWithMultipleWinners()
@@ -26,12 +27,7 @@ export function YearsWithMultipleWinnersPanel() {
         emptyMessage="No years with multiple winners found."
         errorMessage="Unable to load years with multiple winners."
         onRetry={retryHandler(query)}
-        placeholder={
-          <TableSkeleton
-            headers={columns.map((column) => column.header)}
-            rows={3}
-          />
-        }
+        placeholder={<TableSkeleton headers={headers} rows={3} />}
       >
         <DataTable
           caption="Years with multiple winners"

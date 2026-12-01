@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
+import { ZodError } from 'zod'
 import {
   apiUrl,
   moviesPage,
@@ -81,7 +82,7 @@ describe('fetchMoviesPage', () => {
     const handler = vi.fn(() => HttpResponse.json(moviesPage))
     server.use(http.get(apiUrl(''), handler))
 
-    expect(() => fetchMoviesPage(params)).toThrow()
+    await expect(fetchMoviesPage(params)).rejects.toBeInstanceOf(ZodError)
     expect(handler).not.toHaveBeenCalled()
   })
 
@@ -146,11 +147,11 @@ describe('dashboard endpoints', () => {
     })
   })
 
-  it('rejects an invalid year without sending a request', () => {
+  it('rejects an invalid year without sending a request', async () => {
     const handler = vi.fn(() => HttpResponse.json([]))
     server.use(http.get(apiUrl('/winnersByYear'), handler))
 
-    expect(() => fetchWinnersByYear(90)).toThrow()
+    await expect(fetchWinnersByYear(90)).rejects.toBeInstanceOf(ZodError)
     expect(handler).not.toHaveBeenCalled()
   })
 

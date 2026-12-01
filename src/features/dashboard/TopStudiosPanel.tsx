@@ -15,6 +15,7 @@ const columns: Column<StudioRow>[] = [
   { header: 'Name', cell: (row) => row.name },
   { header: 'Win Count', cell: (row) => row.winCount },
 ]
+const headers = columns.map((column) => column.header)
 
 export function TopStudiosPanel() {
   const query = useStudiosWithWinCount()
@@ -28,12 +29,7 @@ export function TopStudiosPanel() {
         emptyMessage="No studios found."
         errorMessage="Unable to load studios."
         onRetry={retryHandler(query)}
-        placeholder={
-          <TableSkeleton
-            headers={columns.map((column) => column.header)}
-            rows={3}
-          />
-        }
+        placeholder={<TableSkeleton headers={headers} rows={3} />}
       >
         <DataTable
           caption="Studios with most wins"

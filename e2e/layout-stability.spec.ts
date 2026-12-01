@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { API_BASE_URL } from '../src/api/config'
 import { mockDashboardApi } from './api'
 import { expect, test } from './test'
 
@@ -85,7 +86,7 @@ for (const viewport of viewports) {
     await page.setViewportSize(viewport)
     await mockDashboardApi(page)
     // Atraso como o de uma API real, para o carregamento ficar visível.
-    await page.route('https://challenge.outsera.tech/api/**', async (route) => {
+    await page.route(`${API_BASE_URL}/**`, async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 400))
       await route.fallback()
     })
