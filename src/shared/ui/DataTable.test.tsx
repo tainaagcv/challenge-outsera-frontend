@@ -167,4 +167,40 @@ describe('DataTable', () => {
     expect(table.querySelector('thead')).not.toHaveAttribute('aria-busy')
     expect(table).not.toHaveAttribute('aria-busy')
   })
+
+  it('draws hidden skeleton rows instead of data rows while loading (D-19)', async () => {
+    const { container } = render(
+      <DataTable
+        caption="Loading table"
+        columns={[
+          {
+            ...columns[0],
+            header: 'Year',
+            cell: (row: Row) => row.year,
+            filter: <input aria-label="Filter by year" />,
+          },
+          { header: 'Win Count', cell: (row: Row) => row.winnerCount },
+        ]}
+        rows={rows}
+        getRowKey={(row) => row.year}
+        loadingRows={4}
+      />,
+    )
+
+    const body = container.querySelector('tbody') as HTMLElement
+    const skeletonRows = body.querySelectorAll('tr')
+    expect(skeletonRows).toHaveLength(4)
+    skeletonRows.forEach((row) =>
+      expect(row).toHaveAttribute('aria-hidden', 'true'),
+    )
+    expect(within(body).queryAllByRole('row')).toHaveLength(0)
+    expect(screen.queryByText('1986')).not.toBeInTheDocument()
+    expect(
+      screen.getAllByRole('columnheader').map((header) => header.textContent),
+    ).toEqual(['Year', 'Win Count'])
+    expect(
+      screen.getByRole('textbox', { name: 'Filter by year' }),
+    ).toBeInTheDocument()
+    await expectNoAccessibilityViolations(container)
+  })
 })

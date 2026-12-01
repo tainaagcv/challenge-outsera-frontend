@@ -85,4 +85,16 @@ describe('QueryState', () => {
     expect(screen.getByTestId('placeholder')).toBeInTheDocument()
     expect(screen.queryByText('content')).not.toBeInTheDocument()
   })
+
+  it('only announces loading when the placeholder is null (skeleton elsewhere)', () => {
+    const { container } = render(
+      <QueryState status="pending" placeholder={null} {...messages}>
+        content
+      </QueryState>,
+    )
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading…')
+    expect(screen.getByRole('status')).toHaveClass('visually-hidden')
+    expect(container.children).toHaveLength(1)
+  })
 })

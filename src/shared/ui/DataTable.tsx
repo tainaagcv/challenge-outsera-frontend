@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import styles from './DataTable.module.css'
+import skeletonStyles from './TableSkeleton.module.css'
 
 export interface Column<Row> {
   header: string
@@ -21,6 +22,12 @@ interface DataTableProps<Row> {
   getRowKey: (row: Row) => string | number
   /** Marca só as linhas de dados como em atualização (`aria-busy` no `<tbody>`). */
   busy?: boolean
+  /**
+   * Quando informado, desenha essa quantidade de linhas de esqueleto no lugar
+   * das linhas de dados (mesma barra do `TableSkeleton`), ocultas do leitor de
+   * tela. Cabeçalho e filtros continuam iguais.
+   */
+  loadingRows?: number
 }
 
 export function DataTable<Row>({
@@ -30,6 +37,7 @@ export function DataTable<Row>({
   rows,
   getRowKey,
   busy = false,
+  loadingRows,
 }: DataTableProps<Row>) {
   const captionId = useId()
   const hasFilters = columns.some((column) => column.filter !== undefined)
@@ -70,13 +78,23 @@ export function DataTable<Row>({
           )}
         </thead>
         <tbody aria-busy={busy || undefined}>
-          {rows.map((row) => (
-            <tr key={getRowKey(row)}>
-              {columns.map((column) => (
-                <td key={column.header}>{column.cell(row)}</td>
+          {loadingRows
+            ? Array.from({ length: loadingRows }, (_, index) => (
+                <tr key={index} aria-hidden="true">
+                  {columns.map((column) => (
+                    <td key={column.header}>
+                      <span className={skeletonStyles.bar}>&nbsp;</span>
+                    </td>
+                  ))}
+                </tr>
+              ))
+            : rows.map((row) => (
+                <tr key={getRowKey(row)}>
+                  {columns.map((column) => (
+                    <td key={column.header}>{column.cell(row)}</td>
+                  ))}
+                </tr>
               ))}
-            </tr>
-          ))}
         </tbody>
       </table>
     </div>

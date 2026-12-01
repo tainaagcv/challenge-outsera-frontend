@@ -12,7 +12,9 @@ interface QueryStateProps {
   onRetry?: () => void
   /**
    * Conteúdo visual exibido durante o carregamento (ex.: `TableSkeleton`), para
-   * reservar o espaço do resultado (NF-52). O texto "Loading…" continua anunciado.
+   * reservar o espaço do resultado (NF-52); `null` quando o esqueleto fica em
+   * outro lugar (ex.: dentro da tabela). Em ambos os casos "Loading…" continua
+   * anunciado, oculto visualmente.
    */
   placeholder?: ReactNode
   children: ReactNode
@@ -29,7 +31,7 @@ export function QueryState({
   children,
 }: QueryStateProps) {
   if (status === 'pending') {
-    if (placeholder) {
+    if (placeholder !== undefined) {
       return (
         <>
           <p role="status" className="visually-hidden">
