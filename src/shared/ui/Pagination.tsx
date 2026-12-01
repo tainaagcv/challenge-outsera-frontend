@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import styles from './Pagination.module.css'
 
 interface PaginationProps {
@@ -20,6 +21,40 @@ function visiblePages(page: number, totalPages: number, max: number) {
   return Array.from({ length: end - start + 1 }, (_, index) => start + index)
 }
 
+interface PageButtonProps {
+  label: string
+  unavailable: boolean
+  isCurrent?: boolean
+  onActivate: () => void
+  children: ReactNode
+}
+
+/**
+ * Indisponível via `aria-disabled` (não `disabled`): o botão continua focável e
+ * não tira o foco de quem acabou de ativá-lo pelo teclado (D-17).
+ */
+function PageButton({
+  label,
+  unavailable,
+  isCurrent = false,
+  onActivate,
+  children,
+}: PageButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-current={isCurrent ? 'page' : undefined}
+      aria-disabled={unavailable || undefined}
+      onClick={() => {
+        if (!unavailable) onActivate()
+      }}
+    >
+      {children}
+    </button>
+  )
+}
+
 /**
  * Primeira, anterior, números, próxima e última, como no anexo 2.
  * Recebe só o estado da página exibida (D-17), para nunca divergir da tabela.
@@ -36,62 +71,54 @@ export function Pagination({
     <nav aria-label="Pagination" className={styles.pagination}>
       <ul className={styles.list}>
         <li>
-          <button
-            type="button"
-            aria-label="First page"
-            disabled={isFirst}
-            onClick={() => onPageChange(1)}
+          <PageButton
+            label="First page"
+            unavailable={isFirst}
+            onActivate={() => onPageChange(1)}
           >
             «
-          </button>
+          </PageButton>
         </li>
         <li>
-          <button
-            type="button"
-            aria-label="Previous page"
-            disabled={isFirst}
-            onClick={() => onPageChange(currentPage - 1)}
+          <PageButton
+            label="Previous page"
+            unavailable={isFirst}
+            onActivate={() => onPageChange(currentPage - 1)}
           >
             ‹
-          </button>
+          </PageButton>
         </li>
         {visiblePages(currentPage, totalPages, maxVisiblePages).map(
-          (number) => {
-            const isCurrent = number === currentPage
-            return (
-              <li key={number}>
-                <button
-                  type="button"
-                  aria-label={`Page ${number}`}
-                  aria-current={isCurrent ? 'page' : undefined}
-                  disabled={isCurrent}
-                  onClick={() => onPageChange(number)}
-                >
-                  {number}
-                </button>
-              </li>
-            )
-          },
+          (number) => (
+            <li key={number}>
+              <PageButton
+                label={`Page ${number}`}
+                unavailable={number === currentPage}
+                isCurrent={number === currentPage}
+                onActivate={() => onPageChange(number)}
+              >
+                {number}
+              </PageButton>
+            </li>
+          ),
         )}
         <li>
-          <button
-            type="button"
-            aria-label="Next page"
-            disabled={isLast}
-            onClick={() => onPageChange(currentPage + 1)}
+          <PageButton
+            label="Next page"
+            unavailable={isLast}
+            onActivate={() => onPageChange(currentPage + 1)}
           >
             ›
-          </button>
+          </PageButton>
         </li>
         <li>
-          <button
-            type="button"
-            aria-label="Last page"
-            disabled={isLast}
-            onClick={() => onPageChange(totalPages)}
+          <PageButton
+            label="Last page"
+            unavailable={isLast}
+            onActivate={() => onPageChange(totalPages)}
           >
             »
-          </button>
+          </PageButton>
         </li>
       </ul>
     </nav>
