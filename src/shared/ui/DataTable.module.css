@@ -25,3 +25,14 @@
 .table th {
   background: var(--color-table-header);
 }
+
+/* Linha de filtros: visualmente parte do cabeçalho da coluna (anexo 2). */
+.table .filters td {
+  background: var(--color-table-header);
+  border-top: 0;
+  vertical-align: top;
+}
+
+.withFilters thead th {
+  border-bottom: 0;
+}
