@@ -15,6 +15,14 @@ export function MoviesPage() {
   const query = useMoviesPage(toApiParams(params))
   const data = query.data
   const isEmpty = data?.content.length === 0
+  /**
+   * Número da página pedida quando ela não existe (há filmes, mas não nesta
+   * página); `null` caso contrário — inclusive para consulta sem resultado (CA-52).
+   */
+  const missingPage =
+    data && data.content.length === 0 && data.totalElements > 0
+      ? data.number + 1
+      : null
 
   const goToPage = (page: number) => update({ ...params, page })
 
@@ -85,7 +93,11 @@ export function MoviesPage() {
       <QueryState
         status={query.status}
         isEmpty={isEmpty}
-        emptyMessage="No movies found."
+        emptyMessage={
+          missingPage === null
+            ? 'No movies found.'
+            : `Page ${missingPage} does not exist.`
+        }
         errorMessage="Unable to load movies."
         onRetry={retryHandler(query)}
       >
@@ -99,7 +111,7 @@ export function MoviesPage() {
           />
         )}
       </QueryState>
-      {isEmpty && params.page > 1 && (
+      {missingPage !== null && (
         <button
           type="button"
           className={styles.firstPage}

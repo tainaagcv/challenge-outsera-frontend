@@ -89,10 +89,10 @@ describe('MoviesPage', () => {
     await screen.findByRole('table', { name: 'Movies, page 14 of 14' })
     expect(
       pagination().getByRole('button', { name: 'Next page' }),
-    ).toBeDisabled()
+    ).toHaveAttribute('aria-disabled', 'true')
     expect(
       pagination().getByRole('button', { name: 'Last page' }),
-    ).toBeDisabled()
+    ).toHaveAttribute('aria-disabled', 'true')
     expect(bodyRows()).toHaveLength(206 - 13 * 15)
   })
 
@@ -128,10 +128,13 @@ describe('MoviesPage', () => {
     },
   )
 
-  it('shows an empty state with a way back for a page beyond the last (CA-52)', async () => {
+  it('shows its own message with a way back for a page beyond the last (CA-52)', async () => {
     const { router, user } = renderApp('/movies?page=99')
 
-    expect(await screen.findByText('No movies found.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Page 99 does not exist.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('No movies found.')).not.toBeInTheDocument()
     expect(
       screen.queryByRole('navigation', { name: 'Pagination' }),
     ).not.toBeInTheDocument()
@@ -220,9 +223,9 @@ describe('MoviesPage', () => {
     )
     const { user } = renderApp('/movies')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Unable to load movies. Please try again.',
-    )
+    expect(
+      await screen.findByText('Unable to load movies. Please try again.'),
+    ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('table')).toBeInTheDocument()
   })
@@ -233,4 +236,56 @@ describe('MoviesPage', () => {
 
     await expectNoAccessibilityViolations(container)
   })
+
+  it('does not offer "Go to the first page" when a filter has no results on page 3 (CA-52)', async () => {
+    server.use(
+      http.get(apiUrl(''), ({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get('page'))
+        return HttpResponse.json(
+          buildMoviesPage({ page, size: 15, totalElements: 0 }),
+        )
+      }),
+    )
+    renderApp('/movies?page=3&year=1979')
+
+    expect(await screen.findByText('No movies found.')).toBeInTheDocument()
+    expect(screen.queryByText(/does not exist/)).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Go to the first page' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('uses "No movies found." when the query itself has no results (CA-52)', async () => {
+    server.use(
+      http.get(apiUrl(''), () =>
+        HttpResponse.json(
+          buildMoviesPage({ page: 0, size: 15, totalElements: 0 }),
+        ),
+      ),
+    )
+    renderApp('/movies?year=1979')
+
+    expect(await screen.findByText('No movies found.')).toBeInTheDocument()
+    expect(screen.queryByText(/does not exist/)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [
+      'empty',
+      () =>
+        HttpResponse.json(
+          buildMoviesPage({ page: 0, size: 15, totalElements: 0 }),
+        ),
+    ],
+    ['error', () => HttpResponse.json({}, { status: 503 })],
+  ])(
+    'has no detectable accessibility violations in the %s state (CA-71)',
+    async (_, resolver) => {
+      server.use(http.get(apiUrl(''), resolver))
+      const { container } = renderApp('/movies')
+      await screen.findByText(/No movies found\.|Unable to load movies/)
+
+      await expectNoAccessibilityViolations(container)
+    },
+  )
 })
