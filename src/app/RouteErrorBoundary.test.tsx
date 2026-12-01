@@ -129,6 +129,32 @@ describe('route error boundaries (D-18)', () => {
     await expectNoAccessibilityViolations(container)
   })
 
+  it.each([
+    ['a page', () => renderApp('/crash', undefined, routesWithCrash)],
+    [
+      'the layout',
+      () => {
+        function BrokenLayout(): never {
+          throw new Error(ERROR_DETAIL)
+        }
+        renderApp('/', undefined, createRoutes(pageRoutes, BrokenLayout))
+      },
+    ],
+  ])(
+    'names the browser tab after the error when %s fails (D-20)',
+    async (_, render) => {
+      render()
+
+      await heading()
+      await waitFor(() =>
+        expect(document.title).toBe(
+          'Something went wrong · Golden Raspberry Awards',
+        ),
+      )
+      expect(document.head.querySelectorAll('title')).toHaveLength(1)
+    },
+  )
+
   it('replaces the whole app with a simple screen when the layout itself fails', async () => {
     function BrokenLayout(): never {
       throw new Error(ERROR_DETAIL)

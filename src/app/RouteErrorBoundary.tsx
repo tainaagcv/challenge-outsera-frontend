@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
+import { pageTitle } from '../shared/pageTitle'
 import { reloadPage } from './errorReporting'
 import styles from './RouteErrorBoundary.module.css'
 
@@ -17,6 +18,7 @@ function ErrorMessage() {
 
   return (
     <div className={styles.message}>
+      <title>{pageTitle('Something went wrong')}</title>
       <h1 ref={headingRef} tabIndex={-1} className={styles.title}>
         Something went wrong.
       </h1>

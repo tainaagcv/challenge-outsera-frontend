@@ -1,4 +1,4 @@
-import { mockDashboardApi } from './api'
+import { mockDashboardApi, mockMoviesListApi } from './api'
 import { expect, test } from './test'
 
 test.beforeEach(async ({ page }) => {
@@ -43,8 +43,10 @@ test('serves a valid robots.txt and a meta description (SEO minimum)', async ({
 })
 
 test('names the browser tab after each page (D-20)', async ({ page }) => {
-  await page.goto('/')
-  await expect(page).toHaveTitle('Dashboard · Golden Raspberry Awards')
+  await mockMoviesListApi(page)
+
+  await page.goto('/movies')
+  await expect(page).toHaveTitle('List movies · Golden Raspberry Awards')
 
   await page.goto('/does-not-exist')
   await expect(page).toHaveTitle('Page not found · Golden Raspberry Awards')
